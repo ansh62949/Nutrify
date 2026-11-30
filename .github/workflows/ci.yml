@@ -1,0 +1,85 @@
+name: Nutrify CI
+
+on:
+  push:
+    branches: [ main, master, feature/** ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  python-test:
+    name: Python Tests and Data Validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install CPU Development Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Lint Python Files with Ruff
+        run: |
+          ruff check --select E,F,W --ignore E501,E402 backend nutrify ml/adapters tools tests
+
+      - name: Compile Python Sources
+        run: |
+          python -m compileall -q nutrify backend ml tools tests
+
+      - name: Verify Package Imports
+        run: |
+          python -c "import nutrify; import backend.main; import ml.adapters; print('application imports passed')"
+
+      - name: Validate Model and Training Configurations
+        run: |
+          python tools/validate_configs.py
+
+      - name: Run Full Unit & Integration Test Suite
+        run: |
+          python -m unittest discover -s tests -v
+
+      - name: Run Backend API Test Suite
+        run: |
+          python -m unittest discover -s tests/backend -v
+
+      - name: Audit Nutrition Data Integrity
+        run: |
+          python tools/audit_nutrition_data.py
+
+      - name: Validate Dataset Manifest
+        run: |
+          python tools/validate_indian_dataset.py
+          python tools/validate_indian_dataset.py --train-manifest data/indian_food/splits/train_manifest.json --val-manifest data/indian_food/splits/val_manifest.json
+
+      - name: Validate Notebook JSON, Cell IDs, and Syntax
+        run: |
+          python tools/validate_notebooks.py
+
+  frontend-build:
+    name: Frontend Production Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install Frontend Dependencies
+        working-directory: ./frontend
+        run: npm ci
+
+      - name: Build Vite Production Assets
+        working-directory: ./frontend
+        run: npm run build

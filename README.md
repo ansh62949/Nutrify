@@ -1,0 +1,399 @@
+# 🍛 Nutrify
+
+**AI-powered Indian food analysis: snap a meal, get dishes, portions and nutrition.**
+
+[![CI](https://github.com/ansh62949/Nutrify/actions/workflows/ci.yml/badge.svg)](https://github.com/ansh62949/Nutrify/actions)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688)](https://fastapi.tiangolo.com/)
+[![React](https://img.shields.io/badge/React-18-61dafb)](https://react.dev/)
+
+Nutrify is a full-stack platform for understanding Indian meals. Upload a photo of a thali and it identifies each dish, estimates how much is on the plate, and calculates calories, protein, carbs, fat and fibre with an honest uncertainty range. If an estimate is off, you correct the dish or the grams and the totals update instantly.
+
+> **Project status:** The full application (UI, API, nutrition engine, uncertainty model, correction flow) runs today on a normal laptop in **demo mode**. Demo mode returns a fixed sample thali and does not analyze the uploaded photo. Real AI recognition plugs in through a model adapter and will be enabled once GPU access is available.
+
+<!-- TODO: add a screenshot or GIF of the UI here -->
+
+---
+
+## ✨ Features
+
+- **Indian food taxonomy:** 72 dishes with Hindi and regional names, categories, typical servings and densities
+- **Deterministic nutrition engine:** calories and macros come from composition records (`per 100 g × grams / 100`), never from a model's guess
+- **Honest uncertainty:** every item and meal gets a min-max range combining record variance, portion uncertainty and recognition confidence
+- **Portion estimation:** uses a model-supplied weight or a plate-size geometry heuristic, with its assumptions listed
+- **Interactive corrections:** edit a dish or its weight and the totals recalculate immediately
+- **Food knowledge lookup:** a 4-level search over identity, recipe, nutrition and dietary notes
+- **Swappable AI backends:** mock, Qwen2.5-VL (vLLM), remote GPU service or local PyTorch, switched with one environment variable
+- **Fine-tuning pipeline (built, training pending):** QLoRA/LoRA multimodal training code with 4-bit NF4 quantization, PEFT adapters and a multi-task loss, validated on CPU. GPU training runs are pending.
+- **Secure by default:** image validation, SSRF protection, CORS allowlist and rate limiting
+
+---
+
+## 🏗️ Architecture
+
+### Overview
+
+```
+┌──────────────────────┐        ┌───────────────────────────────────────────┐
+│  React 18 + Vite UI  │  HTTP  │              FastAPI backend              │
+│  upload · results ·  │ ─────► │  validation · SSRF guard · rate limit ·   │
+│  corrections         │ ◄───── │  CORS · endpoints                         │
+└──────────────────────┘  JSON  └────────────────────┬──────────────────────┘
+                                                     │
+                                  ┌──────────────────▼───────────────────┐
+                                  │        MealAnalysisPipeline          │
+                                  │  taxonomy → portion → nutrition →    │
+                                  │  uncertainty        (+ knowledge)    │
+                                  └───────┬──────────────────────┬───────┘
+                                          │                      │
+                       ┌──────────────────▼─────┐    ┌───────────▼────────────┐
+                       │     Model adapters     │    │          Data          │
+                       │ mock · vLLM (Qwen-VL)  │    │ 72-dish taxonomy       │
+                       │ remote GPU · PyTorch   │    │ IFCT-based records     │
+                       └────────────────────────┘    │ knowledge base         │
+                                                     └────────────────────────┘
+```
+
+### System components
+
+```mermaid
+flowchart LR
+    subgraph CLIENT["Client"]
+        UI["React 18 + Vite UI<br/>upload, results, corrections"]
+    end
+
+    subgraph API["API layer: FastAPI"]
+        EP["Endpoints<br/>analyze, correct, taxonomy,<br/>nutrition, rag, models"]
+        SEC["Security<br/>image validation, SSRF guard,<br/>CORS allowlist, rate limit"]
+    end
+
+    subgraph CORE["Core engine: nutrify package"]
+        PIPE["MealAnalysisPipeline"]
+        TAX["Taxonomy resolver<br/>72 dishes, Hindi and regional names"]
+        PORT["Portion estimator<br/>model grams or plate geometry"]
+        NUT["Nutrition calculator<br/>per 100 g x grams / 100"]
+        UNC["Uncertainty engine<br/>record + portion + recognition"]
+        RAG["Knowledge lookup<br/>identity, recipe, nutrition, dietary"]
+    end
+
+    subgraph ML["Model adapters: ml.adapters"]
+        direction TB
+        MOCK["Mock adapter<br/>demo mode, CPU"]
+        VLLM["vLLM client<br/>Qwen2.5-VL"]
+        REMOTE["Remote GPU service"]
+        LOCAL["Local PyTorch<br/>LISA, SAM 2, CLIP"]
+    end
+
+    subgraph DATA["Data"]
+        DB1[("Dish taxonomy")]
+        DB2[("IFCT-based<br/>composition records")]
+        DB3[("Food knowledge base")]
+    end
+
+    UI -->|HTTP JSON| EP
+    EP --> SEC --> PIPE
+    PIPE -->|"selects by MODEL_MODE"| ML
+    ML -->|"candidates"| PIPE
+    PIPE --> TAX --> PORT --> NUT --> UNC
+    PIPE --> RAG
+    TAX -.-> DB1
+    NUT -.-> DB2
+    RAG -.-> DB3
+    UNC -->|"MealAnalysis"| EP
+    EP --> UI
+```
+
+### Request flow
+
+What happens when you upload a photo, and when you correct a result:
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant UI as React UI
+    participant API as FastAPI
+    participant P as Pipeline
+    participant AD as Model adapter
+    participant NC as Nutrition calculator
+
+    User->>UI: Upload meal photo
+    UI->>API: POST /analyze
+    API->>API: Validate image, rate limit
+    API->>P: analyze
+    P->>AD: analyze image
+    AD-->>P: Dish candidates with confidence and grams
+    P->>P: Match taxonomy, estimate portions
+    P->>NC: Calculate nutrition
+    NC-->>P: Macros and uncertainty ranges
+    P-->>API: MealAnalysis
+    API-->>UI: Items, totals, warnings
+    UI-->>User: Results with editable dishes and grams
+
+    opt User corrects a dish or weight
+        User->>UI: Edit dish or grams
+        UI->>API: POST /correct
+        API->>NC: Recalculate only
+        NC-->>API: Updated totals
+        API-->>UI: New totals
+    end
+```
+
+### Portion and nutrition pipeline
+
+```mermaid
+flowchart TD
+    A["Dish candidate<br/>name, confidence, grams?"] --> B["Resolve to canonical dish"]
+    B --> C{"Model gave grams?"}
+    C -->|yes| D["Use model grams<br/>default range plus or minus 35%"]
+    C -->|no| E["Geometry heuristic<br/>mask area x plate size x depth x density"]
+    D --> F["Portion in grams with range"]
+    E --> F
+    F --> G["Nutrition = per 100 g record x grams / 100"]
+    G --> H["Item uncertainty<br/>record variance, portion range,<br/>recognition confidence"]
+    H --> I["Meal total<br/>sum of items, combined range"]
+    I --> J["User correction?"]
+    J -->|"edit dish or grams"| B
+```
+
+### Pluggable model adapters
+
+Every AI model sits behind a common interface, so switching backends is a one-line config change (`MODEL_MODE`) and the rest of the app never changes.
+
+```mermaid
+classDiagram
+    class BaseAdapter {
+        +initialize()
+        +get_status()
+        +close()
+    }
+    class VisionLanguageAdapter {
+        +analyze_image(image, prompt)
+    }
+    class SegmentationAdapter {
+        +segment_image(image, boxes, points)
+    }
+    class EmbeddingAdapter {
+        +encode_image(image)
+        +encode_text(texts)
+    }
+    class MockNutrifyAdapter
+    class VLLMClientAdapter
+    class RemoteNutrifyAdapter
+    class NutrifyLisaAdapter
+    class SAM2Adapter
+    class SAMViTHAdapter
+    class CLIPEmbeddingAdapter
+
+    BaseAdapter <|-- VisionLanguageAdapter
+    BaseAdapter <|-- SegmentationAdapter
+    BaseAdapter <|-- EmbeddingAdapter
+    VisionLanguageAdapter <|-- MockNutrifyAdapter
+    VisionLanguageAdapter <|-- VLLMClientAdapter
+    VisionLanguageAdapter <|-- RemoteNutrifyAdapter
+    VisionLanguageAdapter <|-- NutrifyLisaAdapter
+    SegmentationAdapter <|-- SAM2Adapter
+    SegmentationAdapter <|-- SAMViTHAdapter
+    EmbeddingAdapter <|-- CLIPEmbeddingAdapter
+```
+
+### Key design decisions
+
+1. **Perception and arithmetic are separate.** The AI model only decides *what the food is* and *roughly how much*. Nutrition numbers are plain arithmetic over a data table, so they are reproducible and easy to audit.
+2. **Adapters, not hard-wired models.** Demo mode, hosted GPU inference and local PyTorch all implement the same interface. Large model weights are never loaded at startup.
+3. **Uncertainty is part of the output.** Results are shown as ranges, not false-precision single numbers.
+4. **Humans stay in the loop.** Corrections only re-run the cheap deterministic steps, so editing feels instant.
+
+---
+
+## 🧰 Tech stack
+
+| Layer | Tools |
+| :--- | :--- |
+| Frontend | React 18, Vite |
+| Backend | Python, FastAPI, Pydantic |
+| AI adapters | Qwen2.5-VL via vLLM, remote GPU service, PyTorch (LISA, SAM 2, CLIP) |
+| Fine-tuning (built) | PyTorch, Hugging Face Transformers, PEFT (LoRA/QLoRA), bitsandbytes |
+| Data | IFCT-based Indian food composition records, custom dish taxonomy |
+| Quality | unittest suites, nutrition-data audit script, ruff, GitHub Actions CI |
+| Packaging | Docker, Docker Compose, Makefile |
+
+---
+
+## 🚀 Quickstart
+
+Requirements: Python 3.10+ and Node 18+. No GPU needed.
+
+**macOS / Linux**
+
+```bash
+git clone https://github.com/ansh62949/Nutrify.git
+cd Nutrify
+
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+
+# Terminal 1: API on http://localhost:8000
+uvicorn backend.main:app --reload
+
+# Terminal 2: UI on http://localhost:5173
+cd frontend
+npm install
+npm run dev
+```
+
+**Windows (PowerShell)**
+
+```powershell
+git clone https://github.com/ansh62949/Nutrify.git
+cd Nutrify
+
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+Copy-Item .env.example .env
+
+# Terminal 1
+uvicorn backend.main:app --reload
+
+# Terminal 2
+cd frontend
+npm install
+npm run dev
+```
+
+**Docker** (provided, not yet covered by CI)
+
+```bash
+docker compose up --build
+```
+
+**Run the tests and data audit**
+
+```bash
+python -m unittest discover -s tests -v
+python -m unittest discover -s tests/backend -v
+python tools/audit_nutrition_data.py
+```
+
+`make install`, `make test`, `make lint`, `make audit`, `make run-api` and `make run-web` are also available.
+
+---
+
+## 🔌 API
+
+| Method | Endpoint | What it does |
+| :--- | :--- | :--- |
+| `GET` | `/health` | Service status and active mode |
+| `POST` | `/analyze` | Analyze a meal image: dishes, portions, nutrition |
+| `POST` | `/correct` | Recalculate after the user edits dishes or grams |
+| `GET` | `/taxonomy/foods` | Browse dishes (filter by category or search) |
+| `GET` | `/taxonomy/categories` | List dish categories |
+| `GET` | `/nutrition/lookup/{id}` | Per-100 g record with source and verification status |
+| `POST` | `/rag/retrieve` | Food knowledge lookup |
+| `GET` | `/models/status` | Active adapter and GPU info |
+
+Interactive docs are available at `http://localhost:8000/docs` while the API runs.
+
+**Example response (abridged, from demo mode)**
+
+```json
+{
+  "model_mode": "mock",
+  "is_simulated": true,
+  "items": [
+    {
+      "canonical_id": "steamed_rice",
+      "quantity_grams": 150.0,
+      "quantity_range_grams": [97.5, 202.5]
+    }
+  ],
+  "nutrition": {
+    "total": { "calories_kcal": 1073.1 },
+    "total_uncertainty": { "calories_min": 854.0, "calories_max": 1292.2 }
+  }
+}
+```
+
+---
+
+## 📁 Project structure
+
+```
+Nutrify/
+├── backend/        FastAPI app, validation, rate limiting
+├── nutrify/        Core logic: pipeline, nutrition, taxonomy, portions, knowledge lookup
+├── ml/
+│   ├── adapters/   Mock, vLLM, remote, LISA, SAM, SAM 2, CLIP adapters
+│   ├── training/   QLoRA/LoRA fine-tuning pipeline (built, training pending)
+│   ├── datasets/   Dataset formatting and validation
+│   └── lisa/       Vendored upstream segmentation code
+├── frontend/       React + Vite UI
+├── tools/          Data audit and validation scripts
+├── tests/          Unit and API tests
+├── docs/           Uncertainty model and data verification notes
+└── notebooks/      Fine-tuning and experiment notebooks
+```
+
+---
+
+## 🧪 Fine-tuning pipeline (built, training pending)
+
+A multimodal LoRA/QLoRA fine-tuning pipeline for Indian food understanding is implemented in `ml/training/train_lora_indian.py`. It is validated on CPU through a dry-run mode and config checks. **No model has been trained yet**, because training needs a GPU and a licensed dataset.
+
+| Component | What is built |
+| :--- | :--- |
+| Architecture | LISA-7B + SAM ViT-H + CLIP ViT-L/14 (model paths set at run time) |
+| Quantization | 4-bit NF4 QLoRA via bitsandbytes |
+| Adapters | PEFT LoRA (r=16, alpha=32, dropout 0.05) on attention projections, with MLP projections configurable |
+| Objective | Multi-task: language-modeling loss + SAM mask BCE/Dice + nutrition L1 |
+| Training loop | Gradient accumulation, mixed precision, checkpointing, validation loop |
+| Data | Conversation-format manifests with masks, boxes and gram weights, plus dataset validators |
+| Evaluation harness | Recognition F1, mIoU/Dice, portion MAE, macro-nutrient MAE, latency, VRAM |
+| Status | CPU dry-run only. Training and evaluation runs are pending GPU access and data |
+
+---
+
+## 🎯 Target performance (projected, not yet measured)
+
+These are the results this project is designed to reach once GPU access and a labelled dataset are in place. They are planning targets based on typical results for similar systems, **not measurements** from this repository. They will be replaced with real numbers after the first evaluation runs.
+
+| Setup | Dish recognition target (common dishes) | Calorie error target per meal |
+| :--- | :--- | :--- |
+| Demo mode (today) | n/a, fixed sample | n/a |
+| Qwen2.5-VL, zero-shot | ~70–80% | ±30–40% |
+| Same, with the user confirming grams | ~70–80% | ±15–25% |
+| Fine-tuned on a labelled Indian food dataset (pipeline built, not yet run) | ~85–92% | ±20–30% |
+
+Portion size, not food recognition, is the biggest source of error in any single-photo system. That is why Nutrify makes correcting portions a first-class feature.
+
+---
+
+## ⚠️ Current scope
+
+- Demo mode shows a fixed sample thali and does **not** analyze the uploaded image.
+- Nutrition values are IFCT-based estimates that are **not yet verified** against the official tables. Records are flagged accordingly in the API.
+- 72 dishes are covered. Home-cooked variations will differ from reference values.
+- There are no user accounts or saved history yet. Rate limiting is in memory, so use a proper gateway for public deployment.
+
+## 🔜 What's next
+
+- [ ] Connect Qwen2.5-VL through the vLLM adapter (needs a GPU)
+- [ ] Run the first QLoRA fine-tuning on a free Kaggle or Colab GPU and publish measured results
+- [ ] Collect a labelled Indian food image dataset
+- [ ] Verify nutrition records against IFCT 2017
+- [ ] Meal history and user accounts
+
+---
+
+## 🙏 Acknowledgements
+
+Built on ideas and code from FoodLMM, LISA, Segment Anything / SAM 2 and LLaVA. Vendored code in `ml/lisa/` keeps its original notices. Nutrition data is based on the Indian Food Composition Tables (IFCT 2017), ICMR-National Institute of Nutrition.
+
+## 📄 License
+
+Apache-2.0. See [LICENSE](LICENSE).
+
+> **Disclaimer:** Nutrify is a software project for demonstration and learning. It does not provide medical or dietary advice. Consult a qualified professional for health decisions.

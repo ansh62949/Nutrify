@@ -1,0 +1,262 @@
+[
+  {
+    "id": "sample_thali_001",
+    "image": null,
+    "image_relpath": "train/sample_thali_001.jpg",
+    "original_image_width": 1024,
+    "original_image_height": 1024,
+    "annotated_canvas_width": 1024,
+    "annotated_canvas_height": 1024,
+    "coordinate_frame": "raw_image_pixels",
+    "image_width": 1024,
+    "image_height": 1024,
+    "split": "train",
+    "conversations": [
+      {
+        "from": "human",
+        "value": "<image>\nCan you identify all Indian food items in this meal, segment each dish, and compute the total nutrition?"
+      },
+      {
+        "from": "gpt",
+        "value": "This meal is a classic North Indian Thali containing:\n- [SEG1] Steamed Basmati Rice (approx. 150g, [CAL1] 195.0 kcal, [PRO1] 3.90g protein)\n- [SEG2] Dal Tadka (approx. 180g, [CAL2] 212.4 kcal, [PRO2] 10.44g protein)\n- [SEG3] Phulka / Whole Wheat Roti (approx. 80g, [CAL3] 211.2 kcal, [PRO3] 6.96g protein)\n- [SEG4] Paneer Butter Masala (approx. 200g, [CAL4] 456.0 kcal, [PRO4] 15.00g protein)\nTotal meal provides approximately 1074.6 kcal, 36.30g protein, 149.62g carbohydrates, and 42.14g fat grounded in ICMR-NIN IFCT 2017."
+      }
+    ],
+    "items": [
+      {
+        "canonical_id": "steamed_rice",
+        "name": "Steamed Basmati Rice",
+        "grams": 150.0,
+        "estimated_grams": 150.0,
+        "bbox": [
+          0.308,
+          0.615,
+          0.586,
+          0.894
+        ],
+        "mask_polygon": [
+          [
+            630,
+            450
+          ],
+          [
+            670,
+            340
+          ],
+          [
+            770,
+            315
+          ],
+          [
+            870,
+            350
+          ],
+          [
+            915,
+            450
+          ],
+          [
+            880,
+            560
+          ],
+          [
+            770,
+            600
+          ],
+          [
+            670,
+            570
+          ]
+        ],
+        "cooking_method": "boiled_steamed",
+        "portion_source": "GEOMETRY_ESTIMATE",
+        "ifct_code": "IFCT-A003",
+        "verification_status": "verified_ifct",
+        "nutrition": {
+          "calories_kcal": 195.0,
+          "protein_g": 3.9,
+          "carbohydrates_g": 42.3,
+          "fat_g": 0.75,
+          "fiber_g": 1.2
+        }
+      },
+      {
+        "canonical_id": "dal_tadka",
+        "name": "Dal Tadka (Toor Dal with Ghee & Garlic)",
+        "grams": 180.0,
+        "estimated_grams": 180.0,
+        "bbox": [
+          0.327,
+          0.337,
+          0.601,
+          0.61
+        ],
+        "mask_polygon": [
+          [
+            345,
+            475
+          ],
+          [
+            375,
+            370
+          ],
+          [
+            480,
+            335
+          ],
+          [
+            590,
+            370
+          ],
+          [
+            625,
+            475
+          ],
+          [
+            590,
+            580
+          ],
+          [
+            480,
+            615
+          ],
+          [
+            375,
+            580
+          ]
+        ],
+        "cooking_method": "boiled_and_tempered_tadka",
+        "portion_source": "GEOMETRY_ESTIMATE",
+        "ifct_code": "IFCT-B021",
+        "verification_status": "composite_recipe_ifct",
+        "nutrition": {
+          "calories_kcal": 212.4,
+          "protein_g": 10.44,
+          "carbohydrates_g": 26.1,
+          "fat_g": 7.56,
+          "fiber_g": 7.38
+        }
+      },
+      {
+        "canonical_id": "roti",
+        "name": "Phulka / Whole Wheat Roti",
+        "grams": 80.0,
+        "estimated_grams": 80.0,
+        "bbox": [
+          0.591,
+          0.322,
+          0.864,
+          0.698
+        ],
+        "mask_polygon": [
+          [
+            330,
+            720
+          ],
+          [
+            380,
+            630
+          ],
+          [
+            560,
+            605
+          ],
+          [
+            700,
+            700
+          ],
+          [
+            715,
+            800
+          ],
+          [
+            600,
+            870
+          ],
+          [
+            450,
+            885
+          ],
+          [
+            360,
+            810
+          ]
+        ],
+        "cooking_method": "dry_roasting_and_open_flame",
+        "portion_source": "GEOMETRY_ESTIMATE",
+        "ifct_code": "IFCT-A001",
+        "verification_status": "verified_ifct",
+        "nutrition": {
+          "calories_kcal": 211.2,
+          "protein_g": 6.96,
+          "carbohydrates_g": 43.36,
+          "fat_g": 1.36,
+          "fiber_g": 5.2
+        }
+      },
+      {
+        "canonical_id": "paneer_butter_masala",
+        "name": "Paneer Butter Masala",
+        "grams": 200.0,
+        "estimated_grams": 200.0,
+        "bbox": [
+          0.112,
+          0.493,
+          0.347,
+          0.728
+        ],
+        "mask_polygon": [
+          [
+            505,
+            235
+          ],
+          [
+            535,
+            150
+          ],
+          [
+            625,
+            115
+          ],
+          [
+            715,
+            150
+          ],
+          [
+            745,
+            235
+          ],
+          [
+            715,
+            320
+          ],
+          [
+            625,
+            355
+          ],
+          [
+            535,
+            320
+          ]
+        ],
+        "cooking_method": "simmered_creamy_gravy",
+        "portion_source": "GEOMETRY_ESTIMATE",
+        "ifct_code": "IFCT-J005",
+        "verification_status": "composite_recipe_ifct",
+        "nutrition": {
+          "calories_kcal": 456.0,
+          "protein_g": 15.0,
+          "carbohydrates_g": 37.86,
+          "fat_g": 32.48,
+          "fiber_g": 3.6
+        }
+      }
+    ],
+    "nutrition_totals": {
+      "calories_kcal": 1074.6,
+      "protein_g": 36.3,
+      "carbohydrates_g": 149.62,
+      "fat_g": 42.14,
+      "fiber_g": 17.38
+    }
+  }
+]

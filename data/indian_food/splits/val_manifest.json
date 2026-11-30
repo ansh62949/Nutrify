@@ -1,0 +1,209 @@
+[
+  {
+    "id": "sample_breakfast_002",
+    "image": null,
+    "image_relpath": "validation/sample_dosa_002.jpg",
+    "original_image_width": 1024,
+    "original_image_height": 1024,
+    "annotated_canvas_width": 1024,
+    "annotated_canvas_height": 1024,
+    "coordinate_frame": "raw_image_pixels",
+    "image_width": 1024,
+    "image_height": 1024,
+    "split": "validation",
+    "conversations": [
+      {
+        "from": "human",
+        "value": "<image>\nWhat South Indian breakfast items are visible here?"
+      },
+      {
+        "from": "gpt",
+        "value": "Visible items include:\n- [SEG1] Masala Dosa (approx. 180g, [CAL1] 316.8 kcal, [PRO1] 6.84g protein)\n- [SEG2] South Indian Vegetable Sambar (approx. 180g, [CAL2] 133.2 kcal, [PRO2] 5.76g protein)\n- [SEG3] Fresh Coconut Chutney (approx. 45g, [CAL3] 98.1 kcal, [PRO3] 1.62g protein)\nTotal breakfast nutrition is approximately 548.1 kcal, 14.22g protein, 73.80g carbs, and 22.23g fat grounded in ICMR-NIN IFCT 2017."
+      }
+    ],
+    "items": [
+      {
+        "canonical_id": "masala_dosa",
+        "name": "Masala Dosa (with Potato Masala)",
+        "grams": 180.0,
+        "estimated_grams": 180.0,
+        "bbox": [
+          0.22,
+          0.405,
+          0.786,
+          0.84
+        ],
+        "mask_polygon": [
+          [
+            415,
+            780
+          ],
+          [
+            530,
+            300
+          ],
+          [
+            570,
+            225
+          ],
+          [
+            660,
+            270
+          ],
+          [
+            800,
+            440
+          ],
+          [
+            860,
+            580
+          ],
+          [
+            820,
+            720
+          ],
+          [
+            680,
+            805
+          ],
+          [
+            500,
+            805
+          ]
+        ],
+        "cooking_method": "griddle_pan_crisped_stuffed",
+        "portion_source": "GEOMETRY_ESTIMATE",
+        "ifct_code": "IFCT-A003",
+        "verification_status": "composite_recipe_ifct",
+        "nutrition": {
+          "calories_kcal": 316.8,
+          "protein_g": 6.84,
+          "carbohydrates_g": 52.2,
+          "fat_g": 9.0,
+          "fiber_g": 3.6
+        }
+      },
+      {
+        "canonical_id": "sambar",
+        "name": "South Indian Vegetable Sambar",
+        "grams": 180.0,
+        "estimated_grams": 180.0,
+        "bbox": [
+          0.327,
+          0.088,
+          0.576,
+          0.361
+        ],
+        "mask_polygon": [
+          [
+            90,
+            460
+          ],
+          [
+            130,
+            370
+          ],
+          [
+            230,
+            335
+          ],
+          [
+            330,
+            370
+          ],
+          [
+            370,
+            460
+          ],
+          [
+            330,
+            550
+          ],
+          [
+            230,
+            590
+          ],
+          [
+            130,
+            550
+          ]
+        ],
+        "cooking_method": "simmered_and_tempered",
+        "portion_source": "GEOMETRY_ESTIMATE",
+        "ifct_code": "IFCT-B021",
+        "verification_status": "composite_recipe_ifct",
+        "nutrition": {
+          "calories_kcal": 133.2,
+          "protein_g": 5.76,
+          "carbohydrates_g": 17.64,
+          "fat_g": 4.68,
+          "fiber_g": 5.04
+        }
+      },
+      {
+        "canonical_id": "coconut_chutney",
+        "name": "Fresh Coconut Chutney",
+        "grams": 45.0,
+        "estimated_grams": 45.0,
+        "bbox": [
+          0.2,
+          0.293,
+          0.396,
+          0.503
+        ],
+        "mask_polygon": [
+          [
+            300,
+            305
+          ],
+          [
+            330,
+            235
+          ],
+          [
+            405,
+            205
+          ],
+          [
+            485,
+            235
+          ],
+          [
+            515,
+            305
+          ],
+          [
+            485,
+            375
+          ],
+          [
+            405,
+            405
+          ],
+          [
+            330,
+            375
+          ]
+        ],
+        "cooking_method": "raw_ground_and_tempered",
+        "portion_source": "GEOMETRY_ESTIMATE",
+        "ifct_code": "IFCT-D010",
+        "verification_status": "composite_recipe_ifct",
+        "nutrition": {
+          "calories_kcal": 98.1,
+          "protein_g": 1.62,
+          "carbohydrates_g": 3.96,
+          "fat_g": 8.55,
+          "fiber_g": 2.25
+        }
+      }
+    ],
+    "nutrition_totals": {
+      "calories_kcal": 548.1,
+      "protein_g": 14.22,
+      "carbohydrates_g": 73.8,
+      "fat_g": 22.23,
+      "fiber_g": 10.89
+    }
+  }
+]

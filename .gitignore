@@ -1,0 +1,59 @@
+# Python environments, bytecode, and test/build caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.so
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage*
+htmlcov/
+build/
+dist/
+*.egg-info/
+.ipynb_checkpoints/
+
+# Frontend dependencies and generated output
+node_modules/
+frontend/dist/
+frontend/coverage/
+frontend/.vite/
+*.tsbuildinfo
+
+# Local settings and transient files
+.env
+.env.*
+!.env.example
+*.log
+*.tmp
+*.temp
+*.bak
+Thumbs.db
+.DS_Store
+
+# User-supplied datasets, model weights, and experiment outputs
+data/indian_food/images/
+data/indian_food/masks/
+data/lisa/
+checkpoints/
+pretrained_weights/
+runs/
+artifacts/
+wandb/
+*.pth
+*.pt
+*.bin
+*.safetensors
+*.ckpt
+
+# Archives and repository metadata
+.git/
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+
+uv.lock
+
+uv.lock

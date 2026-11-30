@@ -1,0 +1,211 @@
+{
+  "dataset_name": "Nutrify-Indian-Food-Benchmark",
+  "version": "2.0.0",
+  "schema_version": "2.0.0",
+  "provenance": {
+    "curation_date": "2026-11-21",
+    "curator": "Nutrify Research Engineering",
+    "source_type": "metadata_only_fixture",
+    "verification_method": "annotation metadata retained; source photos not distributed",
+    "coordinate_system": "1024x1024_pixel_and_normalized_ratio"
+  },
+  "samples": [
+    {
+      "id": "sample_thali_001",
+      "image": null,
+      "image_relpath": "train/sample_thali_001.jpg",
+      "original_image_width": 1024,
+      "original_image_height": 1024,
+      "annotated_canvas_width": 1024,
+      "annotated_canvas_height": 1024,
+      "coordinate_frame": "raw_image_pixels",
+      "image_width": 1024,
+      "image_height": 1024,
+      "split": "train",
+      "conversations": [
+        {
+          "from": "human",
+          "value": "<image>\nCan you identify all Indian food items in this meal, segment each dish, and compute the total nutrition?"
+        },
+        {
+          "from": "gpt",
+          "value": "This meal is a classic North Indian Thali containing:\n- [SEG1] Steamed Basmati Rice (approx. 150g, [CAL1] 195.0 kcal, [PRO1] 3.90g protein)\n- [SEG2] Dal Tadka (approx. 180g, [CAL2] 212.4 kcal, [PRO2] 10.44g protein)\n- [SEG3] Phulka / Whole Wheat Roti (approx. 80g, [CAL3] 211.2 kcal, [PRO3] 6.96g protein)\n- [SEG4] Paneer Butter Masala (approx. 200g, [CAL4] 456.0 kcal, [PRO4] 15.00g protein)\nTotal meal provides approximately 1074.6 kcal, 36.30g protein, 149.62g carbohydrates, and 42.14g fat grounded in ICMR-NIN IFCT 2017."
+        }
+      ],
+      "items": [
+        {
+          "canonical_id": "steamed_rice",
+          "name": "Steamed Basmati Rice",
+          "grams": 150.0,
+          "estimated_grams": 150.0,
+          "bbox": [0.308, 0.615, 0.586, 0.894],
+          "mask_polygon": [[630, 450], [670, 340], [770, 315], [870, 350], [915, 450], [880, 560], [770, 600], [670, 570]],
+          "cooking_method": "boiled_steamed",
+          "portion_source": "GEOMETRY_ESTIMATE",
+          "ifct_code": "IFCT-A003",
+          "verification_status": "verified_ifct",
+          "nutrition": {
+            "calories_kcal": 195.0,
+            "protein_g": 3.90,
+            "carbohydrates_g": 42.30,
+            "fat_g": 0.75,
+            "fiber_g": 1.20
+          }
+        },
+        {
+          "canonical_id": "dal_tadka",
+          "name": "Dal Tadka (Toor Dal with Ghee & Garlic)",
+          "grams": 180.0,
+          "estimated_grams": 180.0,
+          "bbox": [0.327, 0.337, 0.601, 0.610],
+          "mask_polygon": [[345, 475], [375, 370], [480, 335], [590, 370], [625, 475], [590, 580], [480, 615], [375, 580]],
+          "cooking_method": "boiled_and_tempered_tadka",
+          "portion_source": "GEOMETRY_ESTIMATE",
+          "ifct_code": "IFCT-B021",
+          "verification_status": "composite_recipe_ifct",
+          "nutrition": {
+            "calories_kcal": 212.4,
+            "protein_g": 10.44,
+            "carbohydrates_g": 26.10,
+            "fat_g": 7.56,
+            "fiber_g": 7.38
+          }
+        },
+        {
+          "canonical_id": "roti",
+          "name": "Phulka / Whole Wheat Roti",
+          "grams": 80.0,
+          "estimated_grams": 80.0,
+          "bbox": [0.591, 0.322, 0.864, 0.698],
+          "mask_polygon": [[330, 720], [380, 630], [560, 605], [700, 700], [715, 800], [600, 870], [450, 885], [360, 810]],
+          "cooking_method": "dry_roasting_and_open_flame",
+          "portion_source": "GEOMETRY_ESTIMATE",
+          "ifct_code": "IFCT-A001",
+          "verification_status": "verified_ifct",
+          "nutrition": {
+            "calories_kcal": 211.2,
+            "protein_g": 6.96,
+            "carbohydrates_g": 43.36,
+            "fat_g": 1.36,
+            "fiber_g": 5.20
+          }
+        },
+        {
+          "canonical_id": "paneer_butter_masala",
+          "name": "Paneer Butter Masala",
+          "grams": 200.0,
+          "estimated_grams": 200.0,
+          "bbox": [0.112, 0.493, 0.347, 0.728],
+          "mask_polygon": [[505, 235], [535, 150], [625, 115], [715, 150], [745, 235], [715, 320], [625, 355], [535, 320]],
+          "cooking_method": "simmered_creamy_gravy",
+          "portion_source": "GEOMETRY_ESTIMATE",
+          "ifct_code": "IFCT-J005",
+          "verification_status": "composite_recipe_ifct",
+          "nutrition": {
+            "calories_kcal": 456.0,
+            "protein_g": 15.00,
+            "carbohydrates_g": 37.86,
+            "fat_g": 32.48,
+            "fiber_g": 3.60
+          }
+        }
+      ],
+      "nutrition_totals": {
+        "calories_kcal": 1074.6,
+        "protein_g": 36.30,
+        "carbohydrates_g": 149.62,
+        "fat_g": 42.14,
+        "fiber_g": 17.38
+      }
+    },
+    {
+      "id": "sample_breakfast_002",
+      "image": null,
+      "image_relpath": "validation/sample_dosa_002.jpg",
+      "original_image_width": 1024,
+      "original_image_height": 1024,
+      "annotated_canvas_width": 1024,
+      "annotated_canvas_height": 1024,
+      "coordinate_frame": "raw_image_pixels",
+      "image_width": 1024,
+      "image_height": 1024,
+      "split": "validation",
+      "conversations": [
+        {
+          "from": "human",
+          "value": "<image>\nWhat South Indian breakfast items are visible here?"
+        },
+        {
+          "from": "gpt",
+          "value": "Visible items include:\n- [SEG1] Masala Dosa (approx. 180g, [CAL1] 316.8 kcal, [PRO1] 6.84g protein)\n- [SEG2] South Indian Vegetable Sambar (approx. 180g, [CAL2] 133.2 kcal, [PRO2] 5.76g protein)\n- [SEG3] Fresh Coconut Chutney (approx. 45g, [CAL3] 98.1 kcal, [PRO3] 1.62g protein)\nTotal breakfast nutrition is approximately 548.1 kcal, 14.22g protein, 73.80g carbs, and 22.23g fat grounded in ICMR-NIN IFCT 2017."
+        }
+      ],
+      "items": [
+        {
+          "canonical_id": "masala_dosa",
+          "name": "Masala Dosa (with Potato Masala)",
+          "grams": 180.0,
+          "estimated_grams": 180.0,
+          "bbox": [0.220, 0.405, 0.786, 0.840],
+          "mask_polygon": [[415, 780], [530, 300], [570, 225], [660, 270], [800, 440], [860, 580], [820, 720], [680, 805], [500, 805]],
+          "cooking_method": "griddle_pan_crisped_stuffed",
+          "portion_source": "GEOMETRY_ESTIMATE",
+          "ifct_code": "IFCT-A003",
+          "verification_status": "composite_recipe_ifct",
+          "nutrition": {
+            "calories_kcal": 316.8,
+            "protein_g": 6.84,
+            "carbohydrates_g": 52.20,
+            "fat_g": 9.00,
+            "fiber_g": 3.60
+          }
+        },
+        {
+          "canonical_id": "sambar",
+          "name": "South Indian Vegetable Sambar",
+          "grams": 180.0,
+          "estimated_grams": 180.0,
+          "bbox": [0.327, 0.088, 0.576, 0.361],
+          "mask_polygon": [[90, 460], [130, 370], [230, 335], [330, 370], [370, 460], [330, 550], [230, 590], [130, 550]],
+          "cooking_method": "simmered_and_tempered",
+          "portion_source": "GEOMETRY_ESTIMATE",
+          "ifct_code": "IFCT-B021",
+          "verification_status": "composite_recipe_ifct",
+          "nutrition": {
+            "calories_kcal": 133.2,
+            "protein_g": 5.76,
+            "carbohydrates_g": 17.64,
+            "fat_g": 4.68,
+            "fiber_g": 5.04
+          }
+        },
+        {
+          "canonical_id": "coconut_chutney",
+          "name": "Fresh Coconut Chutney",
+          "grams": 45.0,
+          "estimated_grams": 45.0,
+          "bbox": [0.200, 0.293, 0.396, 0.503],
+          "mask_polygon": [[300, 305], [330, 235], [405, 205], [485, 235], [515, 305], [485, 375], [405, 405], [330, 375]],
+          "cooking_method": "raw_ground_and_tempered",
+          "portion_source": "GEOMETRY_ESTIMATE",
+          "ifct_code": "IFCT-D010",
+          "verification_status": "composite_recipe_ifct",
+          "nutrition": {
+            "calories_kcal": 98.1,
+            "protein_g": 1.62,
+            "carbohydrates_g": 3.96,
+            "fat_g": 8.55,
+            "fiber_g": 2.25
+          }
+        }
+      ],
+      "nutrition_totals": {
+        "calories_kcal": 548.1,
+        "protein_g": 14.22,
+        "carbohydrates_g": 73.80,
+        "fat_g": 22.23,
+        "fiber_g": 10.89
+      }
+    }
+  ]
+}
