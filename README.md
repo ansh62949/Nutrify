@@ -439,6 +439,10 @@ Calories were within 20% of the labeled dish's value for 64.2% of images.
 A random sample of 12 images with predicted dish and nutrition is in `results/demo/demo_results.md`.
 These are estimates for software development, not medical or dietary advice.
 
+![Sample predictions](results/figures/demo_prediction_cards.png)
+
+![Top confusions](results/figures/top_confusions.png)
+
 ### Limitations
 
 - Labels were derived by keyword-matching recipe titles and were not checked image by image.
