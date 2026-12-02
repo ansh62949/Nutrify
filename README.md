@@ -397,3 +397,58 @@ Built on ideas and code from FoodLMM, LISA, Segment Anything / SAM 2 and LLaVA. 
 Apache-2.0. See [LICENSE](LICENSE).
 
 > **Disclaimer:** Nutrify is a software project for demonstration and learning. It does not provide medical or dietary advice. Consult a qualified professional for health decisions.
+
+## Results
+
+### Zero-shot dish recognition (CLIP ViT-L/14, one T4 GPU)
+
+Evaluated on web recipe thumbnails (400x320, one dish per image). Each image is ranked
+against 72 candidate dishes from the Nutrify taxonomy with the prompt
+"a photo of {name}, an Indian dish". No training or fine-tuning was involved.
+
+| Label set | Images | Dishes | recall@1 (95% CI) | recall@3 | recall@5 |
+|---|---|---|---|---|---|
+| Title-matched | 637 | 40 | 0.498 (0.457-0.534) | 0.738 | 0.815 |
+| Title-matched, filtered by title rules | 561 | 34 | 0.520 (0.480-0.563) | 0.765 | 0.845 |
+
+Chance recall@1 is 0.014. The two rows are statistically
+indistinguishable, and the filtered set omits dishes that fell below 5 images (butter_chicken, chicken_tikka, gulab_jamun, masala_dosa, paneer_tikka, tamarind_rice).
+Frequent confusions: pakora as medu vada, chole as kala chana, rasam and sambar for each
+other, and the lentil dals for one another. Per-dish numbers are in
+`results/clip_zero_shot_results.md` and `results/reviewed/`.
+
+![Per-dish recall@1](results/figures/per_dish_recall.png)
+
+### Image to dish to estimated nutrition (demo)
+
+For each image, CLIP's top dish is looked up in the Nutrify nutrition table and scaled to
+that dish's typical serving. **Portion size is not estimated from the image**, so every
+image of a dish gets the same serving. The table shows how far the nutrition estimate is
+from the labeled dish's value when CLIP picks the wrong dish, compared with picking a
+random dish (561 images, same typical-serving assumption).
+
+| Per typical serving | Mean abs. error (CLIP dish) | Mean abs. error (random dish) |
+|---|---|---|
+| Calories (kcal) | 48.3 | 134.8 |
+| Protein (g) | 1.8 | 8.7 |
+| Carbohydrates (g) | 6.4 | 18.0 |
+| Fat (g) | 2.7 | 8.8 |
+| Fiber (g) | 1.3 | 3.3 |
+
+Calories were within 20% of the labeled dish's value for 64.2% of images.
+A random sample of 12 images with predicted dish and nutrition is in `results/demo/demo_results.md`.
+These are estimates for software development, not medical or dietary advice.
+
+### Limitations
+
+- Labels were derived by keyword-matching recipe titles and were not checked image by image.
+  The filter rules were written after inspecting a sample of labels.
+- Images are single-dish web thumbnails, not photographs of full meals.
+- The images come from a third-party archive of recipe-site thumbnails. Rights remain with
+  the original publishers, and the images are not included in this repository.
+- These results do not measure multi-dish detection, segmentation, portion estimation or
+  nutrition accuracy against measured meals. Those remain planned work.
+
+Full run with outputs: `notebooks/10_clip_eval_and_nutrition_demo.ipynb`. Reproduce with `tools/build_labeled_subset.py`, `tools/eval_clip_zero_shot.py`,
+`tools/demo_image_to_nutrition.py` (all need the image archive, which you must supply).
+

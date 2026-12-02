@@ -1,0 +1,300 @@
+{
+  "model": "openai/clip-vit-large-patch14",
+  "device": "cuda",
+  "n_images": 637,
+  "n_classes": 40,
+  "n_candidates": 72,
+  "recall@1": 0.4976452119309262,
+  "recall@3": 0.7378335949764521,
+  "recall@5": 0.814756671899529,
+  "recall@1_95ci": [
+    0.45682888540031397,
+    0.533751962323391
+  ],
+  "macro_recall@1": 0.5107473752466489,
+  "chance_recall@1": 0.013888888888888888,
+  "mean_rank": 4.450549450549451,
+  "top_confusions": [
+    {
+      "true": "pakora",
+      "pred": "medu_vada",
+      "count": 13
+    },
+    {
+      "true": "chole",
+      "pred": "kala_chana",
+      "count": 10
+    },
+    {
+      "true": "rasam",
+      "pred": "sambar",
+      "count": 7
+    },
+    {
+      "true": "rava_upma",
+      "pred": "kanda_poha",
+      "count": 6
+    },
+    {
+      "true": "moong_dal",
+      "pred": "dal_tadka",
+      "count": 6
+    },
+    {
+      "true": "kheer",
+      "pred": "rava_upma",
+      "count": 6
+    },
+    {
+      "true": "sambar",
+      "pred": "rasam",
+      "count": 5
+    },
+    {
+      "true": "dal_tadka",
+      "pred": "masoor_dal",
+      "count": 5
+    },
+    {
+      "true": "puri",
+      "pred": "thepla",
+      "count": 5
+    },
+    {
+      "true": "masoor_dal",
+      "pred": "dal_makhani",
+      "count": 4
+    },
+    {
+      "true": "aloo_paratha",
+      "pred": "thepla",
+      "count": 4
+    },
+    {
+      "true": "puri",
+      "pred": "bhatura",
+      "count": 4
+    },
+    {
+      "true": "plain_idli",
+      "pred": "undhiyu",
+      "count": 4
+    },
+    {
+      "true": "uttapam",
+      "pred": "thepla",
+      "count": 3
+    },
+    {
+      "true": "rava_upma",
+      "pred": "sabudana_khichdi",
+      "count": 3
+    }
+  ],
+  "per_class": {
+    "aloo_gobi": {
+      "n": 7,
+      "recall@1": 0.8571428571428571,
+      "recall@5": 1.0
+    },
+    "aloo_paratha": {
+      "n": 6,
+      "recall@1": 0.16666666666666666,
+      "recall@5": 0.8333333333333334
+    },
+    "appam": {
+      "n": 9,
+      "recall@1": 0.6666666666666666,
+      "recall@5": 0.8888888888888888
+    },
+    "bhindi_masala": {
+      "n": 10,
+      "recall@1": 0.8,
+      "recall@5": 1.0
+    },
+    "butter_chicken": {
+      "n": 5,
+      "recall@1": 0.0,
+      "recall@5": 0.4
+    },
+    "chana_dal": {
+      "n": 16,
+      "recall@1": 0.1875,
+      "recall@5": 0.5625
+    },
+    "chicken_biryani": {
+      "n": 5,
+      "recall@1": 1.0,
+      "recall@5": 1.0
+    },
+    "chicken_curry": {
+      "n": 19,
+      "recall@1": 0.7368421052631579,
+      "recall@5": 1.0
+    },
+    "chicken_tikka": {
+      "n": 6,
+      "recall@1": 0.16666666666666666,
+      "recall@5": 0.8333333333333334
+    },
+    "chole": {
+      "n": 20,
+      "recall@1": 0.4,
+      "recall@5": 0.95
+    },
+    "coconut_chutney": {
+      "n": 8,
+      "recall@1": 0.75,
+      "recall@5": 1.0
+    },
+    "curd_rice": {
+      "n": 5,
+      "recall@1": 0.0,
+      "recall@5": 1.0
+    },
+    "dal_tadka": {
+      "n": 7,
+      "recall@1": 0.14285714285714285,
+      "recall@5": 1.0
+    },
+    "dhokla": {
+      "n": 16,
+      "recall@1": 0.5625,
+      "recall@5": 0.8125
+    },
+    "egg_curry": {
+      "n": 23,
+      "recall@1": 0.8695652173913043,
+      "recall@5": 1.0
+    },
+    "fish_curry": {
+      "n": 20,
+      "recall@1": 0.95,
+      "recall@5": 1.0
+    },
+    "gulab_jamun": {
+      "n": 6,
+      "recall@1": 0.6666666666666666,
+      "recall@5": 0.6666666666666666
+    },
+    "kala_chana": {
+      "n": 11,
+      "recall@1": 0.2727272727272727,
+      "recall@5": 0.9090909090909091
+    },
+    "kanda_poha": {
+      "n": 23,
+      "recall@1": 0.43478260869565216,
+      "recall@5": 0.7391304347826086
+    },
+    "kheer": {
+      "n": 39,
+      "recall@1": 0.6410256410256411,
+      "recall@5": 0.9487179487179487
+    },
+    "masala_dosa": {
+      "n": 6,
+      "recall@1": 0.3333333333333333,
+      "recall@5": 1.0
+    },
+    "masoor_dal": {
+      "n": 9,
+      "recall@1": 0.0,
+      "recall@5": 0.5555555555555556
+    },
+    "matar_paneer": {
+      "n": 6,
+      "recall@1": 0.6666666666666666,
+      "recall@5": 0.6666666666666666
+    },
+    "moong_dal": {
+      "n": 40,
+      "recall@1": 0.225,
+      "recall@5": 0.575
+    },
+    "naan": {
+      "n": 10,
+      "recall@1": 0.5,
+      "recall@5": 0.9
+    },
+    "pakora": {
+      "n": 37,
+      "recall@1": 0.32432432432432434,
+      "recall@5": 0.7837837837837838
+    },
+    "paneer_tikka": {
+      "n": 7,
+      "recall@1": 0.42857142857142855,
+      "recall@5": 0.42857142857142855
+    },
+    "pani_puri": {
+      "n": 6,
+      "recall@1": 0.8333333333333334,
+      "recall@5": 1.0
+    },
+    "pav_bhaji": {
+      "n": 5,
+      "recall@1": 0.8,
+      "recall@5": 1.0
+    },
+    "plain_idli": {
+      "n": 41,
+      "recall@1": 0.4146341463414634,
+      "recall@5": 0.9024390243902439
+    },
+    "puri": {
+      "n": 29,
+      "recall@1": 0.27586206896551724,
+      "recall@5": 0.6206896551724138
+    },
+    "rajma": {
+      "n": 12,
+      "recall@1": 0.5833333333333334,
+      "recall@5": 0.8333333333333334
+    },
+    "rasam": {
+      "n": 50,
+      "recall@1": 0.66,
+      "recall@5": 0.88
+    },
+    "rava_upma": {
+      "n": 30,
+      "recall@1": 0.26666666666666666,
+      "recall@5": 0.5333333333333333
+    },
+    "sambar": {
+      "n": 37,
+      "recall@1": 0.3783783783783784,
+      "recall@5": 0.6216216216216216
+    },
+    "samosa": {
+      "n": 20,
+      "recall@1": 0.85,
+      "recall@5": 0.9
+    },
+    "tamarind_rice": {
+      "n": 5,
+      "recall@1": 0.8,
+      "recall@5": 1.0
+    },
+    "thepla": {
+      "n": 11,
+      "recall@1": 0.8181818181818182,
+      "recall@5": 1.0
+    },
+    "uttapam": {
+      "n": 10,
+      "recall@1": 0.4,
+      "recall@5": 0.9
+    },
+    "ven_pongal": {
+      "n": 5,
+      "recall@1": 0.6,
+      "recall@5": 1.0
+    }
+  },
+  "prompt_template": "a photo of {english_name}, an Indian dish",
+  "label_source": "recipe title keyword match; not human-verified",
+  "seed": 0,
+  "run_date": "2026-12-02"
+}

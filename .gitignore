@@ -57,3 +57,8 @@ wandb/
 uv.lock
 
 uv.lock
+
+archive.zip
+*.zip
+data/indian_food/images/
+artifacts/

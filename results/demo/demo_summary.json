@@ -1,0 +1,19 @@
+{
+  "n_images": 561,
+  "mae_vs_title_label": {
+    "calories_kcal": 48.3,
+    "protein_g": 1.8,
+    "carbohydrates_g": 6.4,
+    "fat_g": 2.7,
+    "fiber_g": 1.3
+  },
+  "mae_random_dish_baseline": {
+    "calories_kcal": 134.8,
+    "protein_g": 8.7,
+    "carbohydrates_g": 18.0,
+    "fat_g": 8.8,
+    "fiber_g": 3.3
+  },
+  "calories_within_20pct": 0.642,
+  "note": "typical serving from taxonomy; portion not estimated; labels from titles"
+}

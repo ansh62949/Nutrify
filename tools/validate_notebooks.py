@@ -21,7 +21,13 @@ for nb_path in nbs:
         seen_cell_ids.add(cell_id)
         if cell["cell_type"] == "code":
             src = "".join(cell["source"])
-            py_src = "\n".join(line for line in src.split("\n") if not line.strip().startswith("!"))
+            kept, skip = [], False
+            for line in src.split("\n"):
+                if skip or line.strip().startswith(("!", "%")):
+                    skip = line.rstrip().endswith("\\")
+                    continue
+                kept.append(line)
+            py_src = "\n".join(kept)
             try:
                 ast.parse(py_src)
             except SyntaxError as e:

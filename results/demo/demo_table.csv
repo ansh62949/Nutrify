@@ -1,0 +1,13 @@
+title,label,predicted,top3,match,serving_g,calories_kcal,protein_g,carbohydrates_g,fat_g,fiber_g
+quinoa foxtail millet rice for dal rasam sambar video recipe,sambar,rava_upma,"rava_upma, sabudana_khichdi, jeera_rice",False,180.0,266.4,6.5,42.3,8.1,3.2
+schezwan poha,kanda_poha,kanda_poha,"kanda_poha, lemon_rice, peas_pulao",True,150.0,252.0,5.1,40.8,7.8,3.1
+badam kheer recipe indian spiced almond milk 1,kheer,kheer,"kheer, rava_upma, curd_rice",True,150.0,262.5,6.9,36.8,9.8,0.9
+mangalore cucumber chana dal subzi recipe,chana_dal,sambar,"sambar, dal_tadka, moong_dal",False,180.0,133.2,5.8,20.5,3.2,6.1
+vermicelli and oats kheer recipe 1,kheer,kheer,"kheer, ven_pongal, rava_upma",True,150.0,262.5,6.9,36.8,9.8,0.9
+turai moong dal sabzi recipe 8,moong_dal,moong_dal,"moong_dal, moong_dal_khichdi, coconut_chutney",True,180.0,172.8,9.4,24.5,4.3,6.5
+red chili coconut chutney,coconut_chutney,gajar_ka_halwa,"gajar_ka_halwa, tamarind_rice, ven_pongal",False,120.0,318.0,5.8,41.0,15.0,2.9
+mukkala pulusu andhra style mixed vegetable sambar,sambar,rasam,"rasam, sambar, bhindi_masala",False,150.0,63.0,1.8,10.2,1.6,1.8
+tomato basil chicken curry recipe,chicken_curry,kadai_paneer,"kadai_paneer, chicken_curry, paneer_butter_masala",False,200.0,384.0,16.0,14.4,29.6,5.0
+paruppu rasam south indian dal rasam,rasam,rasam,"rasam, sambar, moong_dal",True,150.0,63.0,1.8,10.2,1.6,1.8
+kathirikai pitlai south indian puli sambar with brinjal reci,sambar,baingan_bharta,"baingan_bharta, tamarind_rice, dal_tadka",False,180.0,158.4,3.6,15.3,9.4,6.8
+vegetable rice upma,rava_upma,rava_upma,"rava_upma, sabudana_khichdi, ven_pongal",True,180.0,266.4,6.5,42.3,8.1,3.2
