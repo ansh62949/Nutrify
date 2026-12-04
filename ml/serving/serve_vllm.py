@@ -8,25 +8,19 @@ Architecture & Serving Compatibility Analysis:
    - Memory footprint: ~15.5 GB in bf16, ~8.2 GB with AWQ/GPTQ 4-bit quantization.
    - Ideal for cloud serving on a single NVIDIA L4 (24GB) or A100 (40GB/80GB).
 
-2. LISA-7B / Nutrify:
-   - Employs a custom hybrid architecture: LLaVA LLM + custom text_hidden_fcs (LLM hidden dim -> 256)
-     + SAM ViT-H prompt encoder & mask decoder + 5 regression heads for nutrition.
-   - vLLM's standard serving engine CANNOT directly execute SAM mask decoders or custom regression heads.
-   - Recommended Architecture: Run Qwen2.5-VL on vLLM for vision-language recognition, and keep
-     SAM / SAM 2 mask generation in an independent modular micro-service or pipeline step.
+2. Optional SAM 2 visual overlays:
+   - SAM 2 is kept as an independent segmentation utility, not as part of dish recognition.
+   - vLLM's standard serving engine does not execute SAM 2 mask decoders.
 """
 
 from __future__ import annotations
 
 import argparse
-import base64
 import json
 import os
-import subprocess
-import sys
 import time
 from typing import Any, Dict, List, Optional
-from urllib import error, request
+from urllib import request
 
 
 # Minimal 1x1 test JPEG image encoded as base64
@@ -155,7 +149,7 @@ def benchmark_vllm_endpoint(
         )
         try:
             with request.urlopen(req, timeout=30.0) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
+                json.loads(resp.read().decode("utf-8"))
             elapsed = (time.perf_counter() - t0) * 1000.0
             latencies.append(elapsed)
             print(f"  Request {i+1}/{num_requests}: {elapsed:.1f} ms")

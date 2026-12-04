@@ -1,0 +1,28 @@
+model: Qwen/Qwen2.5-VL-3B-Instruct
+precision: fp16
+attention: sdpa
+quantization:
+  load_in_4bit: true
+  bnb_4bit_quant_type: nf4
+  bnb_4bit_use_double_quant: true
+  bnb_4bit_compute_dtype: float16
+min_pixels: 50176
+max_pixels: 200704
+lora:
+  r: 16
+  alpha: 32
+  dropout: 0.05
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+training:
+  lr: 0.0002
+  weight_decay: 0
+  epochs: 2
+  batch_size: 1
+  gradient_accumulation: 8
+  warmup_ratio: 0.05
+  clip_grad_norm: 1.0
+seed: 0

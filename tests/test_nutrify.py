@@ -10,7 +10,7 @@ Tests:
 6. Multi-Level RAG Knowledge Retrieval & Evaluation Metrics (MRR / Precision@K).
 7. Multimodal Pipeline & Mock Adapter Execution.
 8. Interactive Human-in-the-Loop Corrections & Portion Attribution.
-9. Model Adapters (LISA, CLIP, SAM ViT-H, vLLM missing-value policy).
+9. Model Adapters (CLIP and vLLM missing-value policy).
 10. Multimodal Data Collator & CPU Training Dry-Run.
 11. FastAPI REST API Endpoints direct route testing.
 12. Dataset Formatting and Split Utilities.
@@ -31,10 +31,7 @@ from PIL import Image
 
 from ml.adapters import (
     CLIPEmbeddingAdapter,
-    ModelNotConfiguredError,
     ModelAdapterError,
-    NutrifyLisaAdapter,
-    SAMViTHAdapter,
     VLLMClientAdapter,
     build_adapter,
 )
@@ -359,9 +356,6 @@ class TestPipelineAndAdapters(unittest.TestCase):
         vllm = build_adapter("vllm", remote_url="http://localhost:9000/v1")
         self.assertEqual(vllm.base_url, "http://localhost:9000/v1")
 
-        sam = build_adapter("sam", sam_weights="sam-vit-h.pth")
-        self.assertEqual(sam.weights_path, "sam-vit-h.pth")
-
         sam2 = build_adapter(
             "sam2",
             sam_weights="sam2.pt",
@@ -403,25 +397,9 @@ class TestPipelineAndAdapters(unittest.TestCase):
             self.assertEqual(summary["evaluated_samples"], 2)
             self.assertEqual(len(summary["sample_results"]), 2)
 
-    def test_pytorch_lisa_adapter_safe_fallback(self):
-        adapter = NutrifyLisaAdapter()
-        structure = adapter.validate_cpu_structure()
-        self.assertIn("LisaAdapter", structure["adapter_type"])
-        self.assertEqual(structure["vision_tower"], "openai/clip-vit-large-patch14")
-
-        # In CPU-only environment without weights, should raise ModelNotConfiguredError
-        with self.assertRaises(ModelNotConfiguredError):
-            adapter.analyze("image", "prompt")
-
     def test_clip_adapter_interface(self):
         adapter = CLIPEmbeddingAdapter()
         self.assertEqual(adapter.model_name, "openai/clip-vit-large-patch14")
-
-    def test_sam_vit_h_adapter_interface(self):
-        adapter = SAMViTHAdapter()
-        status = adapter.get_status()
-        self.assertEqual(status["adapter_class"], "SAMViTHAdapter")
-        self.assertEqual(status["status"], "PREPARED_NOT_EXECUTED")
 
     def test_vllm_client_missing_portion_handling(self):
         adapter = VLLMClientAdapter(base_url="http://mock-vllm:8000/v1")
@@ -497,19 +475,6 @@ class TestPipelineAndAdapters(unittest.TestCase):
 class TestDatasetAndCollator(unittest.TestCase):
     """Test dataset loading and batch collation."""
 
-    def test_training_schedule_accounts_for_partial_accumulation(self):
-        from ml.training.train_lora_indian import (
-            accumulation_window_size,
-            optimizer_steps_per_epoch,
-        )
-
-        self.assertEqual(optimizer_steps_per_epoch(5, 2), 3)
-        self.assertEqual(optimizer_steps_per_epoch(4, 2), 2)
-        self.assertEqual(accumulation_window_size(4, 5, 2), 1)
-        self.assertEqual(accumulation_window_size(3, 5, 2), 2)
-        with self.assertRaises(ValueError):
-            optimizer_steps_per_epoch(5, 0)
-
     def test_manifest_items_generate_real_masks_and_resolve_images(self):
         with tempfile.TemporaryDirectory() as directory:
             manifest_path, _ = create_synthetic_manifest(directory)
@@ -546,39 +511,6 @@ class TestDatasetAndCollator(unittest.TestCase):
         self.assertIn("mass_gt_list", batch)
         self.assertIn("total_calorie_gt_list", batch)
         self.assertEqual(batch["mass_gt_list"][0], [80.0])
-
-    def test_train_script_cpu_dry_run(self):
-        from ml.training.train_lora_indian import run_cpu_dry_run
-        import argparse
-        with tempfile.TemporaryDirectory() as directory:
-            manifest_path, _ = create_synthetic_manifest(directory)
-            args = argparse.Namespace(
-                train_manifest=str(manifest_path),
-                val_manifest=str(manifest_path),
-                batch_size=2,
-            )
-            success = run_cpu_dry_run(args)
-            self.assertTrue(success)
-
-    def test_train_script_cpu_dry_run_without_torch(self):
-        from ml.datasets import indian_food_dataset
-        from ml.training import train_lora_indian
-
-        with tempfile.TemporaryDirectory() as directory:
-            manifest_path, _ = create_synthetic_manifest(directory)
-            args = [
-                "--train_manifest",
-                str(manifest_path),
-                "--val_manifest",
-                str(manifest_path),
-                "--dry_run_cpu",
-            ]
-            with patch.dict("sys.modules", {"torch": None}):
-                with patch.object(indian_food_dataset, "TORCH_AVAILABLE", False):
-                    with patch.object(train_lora_indian, "TORCH_AVAILABLE", False):
-                        result = train_lora_indian.main_cli(args)
-
-            self.assertEqual(result, 0)
 
 
 class TestFastAPIEndpoints(unittest.TestCase):

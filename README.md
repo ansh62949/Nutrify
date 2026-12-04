@@ -8,7 +8,7 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688)](https://fastapi.tiangolo.com/)
 [![React](https://img.shields.io/badge/React-18-61dafb)](https://react.dev/)
 
-Nutrify is a full-stack platform for understanding Indian meals. Upload a photo of a thali and it identifies each dish, estimates how much is on the plate, and calculates calories, protein, carbs, fat and fibre with an honest uncertainty range. If an estimate is off, you correct the dish or the grams and the totals update instantly.
+Nutrify identifies an Indian dish from a photo and looks up its nutrition. Current measured result: CLIP zero-shot on 40 dishes (see Results). In progress: a Qwen2.5-VL-3B 4-bit QLoRA fine-tune on a free Colab T4, compared against CLIP zero-shot and a CLIP linear probe (no result reported yet). SAM 2 is used only for a mask overlay. Portion size is entered by the user.
 
 > **Project status:** The full application (UI, API, nutrition engine, uncertainty model, correction flow) runs today on a normal laptop in **demo mode**. Demo mode returns a fixed sample thali and does not analyze the uploaded photo. Real AI recognition plugs in through a model adapter and will be enabled once GPU access is available.
 
@@ -24,8 +24,8 @@ Nutrify is a full-stack platform for understanding Indian meals. Upload a photo 
 - **Portion estimation:** uses a model-supplied weight or a plate-size geometry heuristic, with its assumptions listed
 - **Interactive corrections:** edit a dish or its weight and the totals recalculate immediately
 - **Food knowledge lookup:** a 4-level search over identity, recipe, nutrition and dietary notes
-- **Swappable AI backends:** mock, Qwen2.5-VL (vLLM), remote GPU service or local PyTorch, switched with one environment variable
-- **Fine-tuning pipeline (built, training pending):** QLoRA/LoRA multimodal training code with 4-bit NF4 quantization, PEFT adapters and a multi-task loss, validated on CPU. GPU training runs are pending.
+- **Swappable AI backends:** mock, Qwen2.5-VL (vLLM), or remote GPU service, switched with one environment variable
+- **Fine-tuning (scoped to a free T4):** T4-sized scripts for CLIP baselines and Qwen2.5-VL-3B QLoRA, with SAM 2 used only for a mask overlay.
 - **Secure by default:** image validation, SSRF protection, CORS allowlist and rate limiting
 
 ---
@@ -47,12 +47,12 @@ Nutrify is a full-stack platform for understanding Indian meals. Upload a photo 
                                   │  uncertainty        (+ knowledge)    │
                                   └───────┬──────────────────────┬───────┘
                                           │                      │
-                       ┌──────────────────▼─────┐    ┌───────────▼────────────┐
-                       │     Model adapters     │    │          Data          │
-                       │ mock · vLLM (Qwen-VL)  │    │ 72-dish taxonomy       │
-                       │ remote GPU · PyTorch   │    │ IFCT-based records     │
-                       └────────────────────────┘    │ knowledge base         │
-                                                     └────────────────────────┘
+                       ┌──────────────────▼───────┐    ┌───────────▼────────────┐
+                       │     Model adapters       │    │          Data          │
+                       │ mock · vLLM (Qwen-VL)    │    │ 72-dish taxonomy       │
+                       │ remote GPU · CLIP · SAM 2 │    │ IFCT-based records     │
+                       └──────────────────────────┘    │ knowledge base         │
+                                                       └────────────────────────┘
 ```
 
 ### System components
@@ -82,7 +82,6 @@ flowchart LR
         MOCK["Mock adapter<br/>demo mode, CPU"]
         VLLM["vLLM client<br/>Qwen2.5-VL"]
         REMOTE["Remote GPU service"]
-        LOCAL["Local PyTorch<br/>LISA, SAM 2, CLIP"]
     end
 
     subgraph DATA["Data"]
@@ -180,9 +179,7 @@ classDiagram
     class MockNutrifyAdapter
     class VLLMClientAdapter
     class RemoteNutrifyAdapter
-    class NutrifyLisaAdapter
     class SAM2Adapter
-    class SAMViTHAdapter
     class CLIPEmbeddingAdapter
 
     BaseAdapter <|-- VisionLanguageAdapter
@@ -191,16 +188,14 @@ classDiagram
     VisionLanguageAdapter <|-- MockNutrifyAdapter
     VisionLanguageAdapter <|-- VLLMClientAdapter
     VisionLanguageAdapter <|-- RemoteNutrifyAdapter
-    VisionLanguageAdapter <|-- NutrifyLisaAdapter
     SegmentationAdapter <|-- SAM2Adapter
-    SegmentationAdapter <|-- SAMViTHAdapter
     EmbeddingAdapter <|-- CLIPEmbeddingAdapter
 ```
 
 ### Key design decisions
 
 1. **Perception and arithmetic are separate.** The AI model only decides *what the food is* and *roughly how much*. Nutrition numbers are plain arithmetic over a data table, so they are reproducible and easy to audit.
-2. **Adapters, not hard-wired models.** Demo mode, hosted GPU inference and local PyTorch all implement the same interface. Large model weights are never loaded at startup.
+2. **Adapters, not hard-wired models.** Demo mode, hosted GPU inference and vLLM all implement the same interface. Large model weights are never loaded at startup.
 3. **Uncertainty is part of the output.** Results are shown as ranges, not false-precision single numbers.
 4. **Humans stay in the loop.** Corrections only re-run the cheap deterministic steps, so editing feels instant.
 
@@ -212,8 +207,8 @@ classDiagram
 | :--- | :--- |
 | Frontend | React 18, Vite |
 | Backend | Python, FastAPI, Pydantic |
-| AI adapters | Qwen2.5-VL via vLLM, remote GPU service, PyTorch (LISA, SAM 2, CLIP) |
-| Fine-tuning (built) | PyTorch, Hugging Face Transformers, PEFT (LoRA/QLoRA), bitsandbytes |
+| AI adapters | Qwen2.5-VL via vLLM, remote GPU service, CLIP, SAM 2 |
+| Fine-tuning (scripts written, not yet run) | PyTorch, Hugging Face Transformers, PEFT (LoRA/QLoRA), bitsandbytes |
 | Data | IFCT-based Indian food composition records, custom dish taxonomy |
 | Quality | unittest suites, nutrition-data audit script, ruff, GitHub Actions CI |
 | Packaging | Docker, Docker Compose, Makefile |
@@ -325,49 +320,61 @@ Interactive docs are available at `http://localhost:8000/docs` while the API run
 Nutrify/
 ├── backend/        FastAPI app, validation, rate limiting
 ├── nutrify/        Core logic: pipeline, nutrition, taxonomy, portions, knowledge lookup
-├── ml/
-│   ├── adapters/   Mock, vLLM, remote, LISA, SAM, SAM 2, CLIP adapters
-│   ├── training/   QLoRA/LoRA fine-tuning pipeline (built, training pending)
-│   ├── datasets/   Dataset formatting and validation
-│   └── lisa/       Vendored upstream segmentation code
+├── ml/             adapters (mock, vLLM, remote, CLIP, SAM 2), datasets, evaluation, serving
 ├── frontend/       React + Vite UI
-├── tools/          Data audit and validation scripts
+├── tools/          Data prep, CLIP/Qwen/SAM 2 experiment scripts, validators
+├── configs/        Fine-tuning config (Qwen QLoRA)
+├── results/        Measured CLIP results and photo-free figures
 ├── tests/          Unit and API tests
-├── docs/           Uncertainty model and data verification notes
-└── notebooks/      Fine-tuning and experiment notebooks
+├── docs/           How it works, uncertainty model, data verification
+└── notebooks/      Experiment and Colab runbook notebooks
 ```
 
 ---
 
-## 🧪 Fine-tuning pipeline (built, training pending)
+## 🧪 Fine-tuning (scoped to a free T4)
 
-A multimodal LoRA/QLoRA fine-tuning pipeline for Indian food understanding is implemented in `ml/training/train_lora_indian.py`. It is validated on CPU through a dry-run mode and config checks. **No model has been trained yet**, because training needs a GPU and a licensed dataset.
+The T4 experiment scripts are in `tools/`. The CLIP baseline, Qwen QLoRA experiment,
+and SAM 2 visual check are written but show no result until their JSON files are
+produced by a real run.
 
-| Component | What is built |
-| :--- | :--- |
-| Architecture | LISA-7B + SAM ViT-H + CLIP ViT-L/14 (model paths set at run time) |
-| Quantization | 4-bit NF4 QLoRA via bitsandbytes |
-| Adapters | PEFT LoRA (r=16, alpha=32, dropout 0.05) on attention projections, with MLP projections configurable |
-| Objective | Multi-task: language-modeling loss + SAM mask BCE/Dice + nutrition L1 |
-| Training loop | Gradient accumulation, mixed precision, checkpointing, validation loop |
-| Data | Conversation-format manifests with masks, boxes and gram weights, plus dataset validators |
-| Evaluation harness | Recognition F1, mIoU/Dice, portion MAE, macro-nutrient MAE, latency, VRAM |
-| Status | CPU dry-run only. Training and evaluation runs are pending GPU access and data |
+See [HOW IT WORKS](docs/HOW_IT_WORKS.md) for the pipeline, glossary, interview
+walkthrough, verified-status rules, and limits.
 
----
+Grouped splitting removed only 3 duplicate-thumbnail recipes; images from the same website still share a photo style.
 
-## 🎯 Target performance (projected, not yet measured)
+### Reproduce on a free Colab T4
 
-These are the results this project is designed to reach once GPU access and a labelled dataset are in place. They are planning targets based on typical results for similar systems, **not measurements** from this repository. They will be replaced with real numbers after the first evaluation runs.
+Run the notebook stages in this order; supply the recipe-thumbnail archive as
+`/content/archive.zip`. The scripts need the archive and labels, and the model
+stages download their checkpoints:
 
-| Setup | Dish recognition target (common dishes) | Calorie error target per meal |
-| :--- | :--- | :--- |
-| Demo mode (today) | n/a, fixed sample | n/a |
-| Qwen2.5-VL, zero-shot | ~70–80% | ±30–40% |
-| Same, with the user confirming grams | ~70–80% | ±15–25% |
-| Fine-tuned on a labelled Indian food dataset (pipeline built, not yet run) | ~85–92% | ±20–30% |
+```bash
+git clone https://github.com/ansh62949/Nutrify.git
+cd Nutrify
+git switch scope-to-t4
+pip install -r requirements.txt
+pip install -r requirements-finetune.txt
+python -c "import huggingface_hub, transformers; print('huggingface_hub', huggingface_hub.__version__); print('transformers', transformers.__version__)"
+python tools/build_labeled_subset.py --zip /content/archive.zip --out results/labels.csv
+python tools/eval_clip_zero_shot.py --zip /content/archive.zip --labels results/labels.csv
+python tools/clip_linear_probe.py --zip /content/archive.zip --labels results/labels.csv --smoke --seed 0
+python tools/clip_linear_probe.py --zip /content/archive.zip --labels results/labels.csv --seed 0
+python tools/finetune_qwen_qlora_dish.py --zip /content/archive.zip --labels results/labels.csv --smoke --seed 0
+python tools/finetune_qwen_qlora_dish.py --zip /content/archive.zip --labels results/labels.csv --seed 0
+pip install -q git+https://github.com/facebookresearch/sam2.git
+mkdir -p checkpoints
+wget -q -O checkpoints/sam2.1_hiera_large.pt https://dl.fbaipublicfiles.com/segment_anything_2/092824/sam2.1_hiera_large.pt
+python tools/sam2_visual_check.py --zip /content/archive.zip --labels results/labels.csv --seed 0
+```
 
-Portion size, not food recognition, is the biggest source of error in any single-photo system. That is why Nutrify makes correcting portions a first-class feature.
+The checkpoint URL is untested; if it fails, use the one that worked in notebook 04.
+
+| Experiment | Status |
+|---|---|
+| CLIP linear probe | script written, no result reported |
+| Qwen2.5-VL-3B QLoRA | script written, no result reported (not wired into the app) |
+| SAM 2 mask overlay check | script written, no result reported |
 
 ---
 
@@ -390,7 +397,7 @@ Portion size, not food recognition, is the biggest source of error in any single
 
 ## 🙏 Acknowledgements
 
-Built on ideas and code from FoodLMM, LISA, Segment Anything / SAM 2 and LLaVA. Vendored code in `ml/lisa/` keeps its original notices. Nutrition data is based on the Indian Food Composition Tables (IFCT 2017), ICMR-National Institute of Nutrition.
+Built on ideas and code from FoodLMM, LISA, Segment Anything / SAM 2 and LLaVA. The earlier vendored scaffold is preserved at git tag `full-foodlmm-scaffold`, not in the working tree. Nutrition data is based on the Indian Food Composition Tables (IFCT 2017), ICMR-National Institute of Nutrition.
 
 ## 📄 License
 

@@ -3,7 +3,7 @@
 Provides:
 - BaseAdapter: Root lifecycle contract with explicit capability metadata.
 - VisionLanguageAdapter: Multimodal understanding, recognition, and reasoning.
-- SegmentationAdapter: Image segmentation and mask generation (SAM ViT-H, SAM 2).
+- SegmentationAdapter: Image segmentation and mask generation (SAM 2).
 - EmbeddingAdapter: Multimodal image and text embedding vectors (CLIP).
 - Standard exception hierarchy (ModelAdapterError, ModelNotConfiguredError).
 """

@@ -35,7 +35,6 @@ Thumbs.db
 # User-supplied datasets, model weights, and experiment outputs
 data/indian_food/images/
 data/indian_food/masks/
-data/lisa/
 checkpoints/
 pretrained_weights/
 runs/
@@ -49,16 +48,16 @@ wandb/
 
 # Archives and repository metadata
 .git/
-*.zip
 *.tar
 *.tar.gz
 *.tgz
 
 uv.lock
 
-uv.lock
-
 archive.zip
 *.zip
-data/indian_food/images/
-artifacts/
+*.npz
+nutrify_fixes.zip
+APPLY.md
+sam2_*.png
+demo_gallery.png
