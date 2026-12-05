@@ -1,4 +1,10 @@
-import argparse, collections, csv, os, re, urllib.parse, zipfile
+import argparse
+import collections
+import csv
+import os
+import re
+import urllib.parse
+import zipfile
 
 IDS = {
  "masala_dosa":r"masala dosa","plain_dosa":r"(plain|sada) dosa","plain_idli":r"\bidli\b","uttapam":r"utt?h?app?a(m)?\b",

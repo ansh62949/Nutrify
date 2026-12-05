@@ -1,10 +1,9 @@
 """Model Evaluation and Benchmark Harness for Nutrify.
 
 Provides a unified evaluation suite comparing:
-1. Nutrify (LISA-7B + SAM ViT-H)
-2. Qwen2.5-VL-7B-Instruct (Zero-Shot / Few-Shot)
-3. SAM ViT-H vs SAM 2 (Segmentation Quality)
-4. Mock Baseline (Fast CPU Reference)
+1. Mock Baseline (Fast CPU Reference)
+2. Qwen2.5-VL served by vLLM
+3. Remote GPU-backed adapter
 
 Metrics Computed:
 - Recognition Precision, Recall, and Micro/Macro F1 on Indian Dishes.
@@ -24,15 +23,13 @@ import os
 import sys
 import time
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional
 
 repo_root = Path(__file__).resolve().parents[2]
 if str(repo_root) not in sys.path:
     sys.path.insert(0, str(repo_root))
 
 from ml.adapters import build_adapter
-from nutrify.nutrition import NutritionCalculator
-from nutrify.taxonomy import resolve_food, get_food_by_id
 
 
 def evaluate_recognition(
@@ -188,7 +185,7 @@ def run_evaluation(
 
 def main():
     parser = argparse.ArgumentParser(description="Evaluate models on Indian Food Benchmark")
-    parser.add_argument("--mode", type=str, default="mock", choices=["mock", "remote", "vllm", "local_pytorch"])
+    parser.add_argument("--mode", type=str, default="mock", choices=["mock", "remote", "vllm"])
     parser.add_argument("--manifest", type=Path, default=repo_root / "data" / "indian_food" / "sample_manifest.json")
     parser.add_argument("--remote_url", type=str, default=None)
     args = parser.parse_args()

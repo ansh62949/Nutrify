@@ -21,7 +21,7 @@ def format_indian_meal_annotation(
     conversation_type: str = "stage1_multitask",
 ) -> Dict[str, Any]:
     """Format raw dish annotations into Nutrify conversational JSON structure.
-    
+
     Args:
         image_filename: Relative or absolute path to the meal image.
         dishes: List of dicts, each containing:
@@ -30,7 +30,7 @@ def format_indian_meal_annotation(
             - "bbox" (optional list of [ymin, xmin, ymax, xmax])
             - "mask_rle" or "polygon" (optional)
         conversation_type: "stage1_multitask" or "stage2_reasoning"
-        
+
     Returns:
         Structured sample dict ready for training manifest.
     """
@@ -67,7 +67,7 @@ def format_indian_meal_annotation(
 
         seg_tag = f"[SEG{idx}]"
         seg_tokens.append(seg_tag)
-        
+
         desc = (
             f"{seg_tag} {english_name} (approx. {grams:.0f}g, "
             f"[CAL{idx}] {calculated.nutrition.calories_kcal if calculated.nutrition else 0} kcal, "

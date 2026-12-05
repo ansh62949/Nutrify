@@ -1,0 +1,92 @@
+{
+  "model": "Qwen/Qwen2.5-VL-3B-Instruct",
+  "smoke": false,
+  "method": "4-bit nf4 + double quant, fp16 compute, LoRA r=16 alpha=32 dropout 0.05 on q/k/v/o of the language model",
+  "gpu": "Tesla T4",
+  "peak_gpu_gb": 4.28,
+  "trainable_params": 7372800,
+  "epochs": 4,
+  "lr": 0.0002,
+  "grad_accum": 8,
+  "seed": 0,
+  "n_train": 513,
+  "n_test": 125,
+  "n_classes": 40,
+  "train_seconds": 1693,
+  "final_train_loss": 0.21124267252257245,
+  "test_set_sha1": "65032c328b11",
+  "same_test_set_as_clip_probe": true,
+  "split_mode": "stratified, recipe-grouped",
+  "max_pixels": 200704,
+  "baseline_max_pixels": 200704,
+  "after_max_pixels": 200704,
+  "before_after_comparable": true,
+  "classes_with_one_group_never_tested": [],
+  "baseline_before_finetune": {
+    "n_evaluated": 125,
+    "n_skipped_unreadable": 0,
+    "free_generation": {
+      "accuracy": 0.28,
+      "accuracy_95ci": [
+        0.208,
+        0.36
+      ],
+      "invalid_answer_rate": 0.064
+    },
+    "constrained_decoding": {
+      "accuracy": 0.296,
+      "accuracy_95ci": [
+        0.216,
+        0.376
+      ]
+    }
+  },
+  "after_finetune": {
+    "n_evaluated": 125,
+    "n_skipped_unreadable": 0,
+    "free_generation": {
+      "accuracy": 0.56,
+      "accuracy_95ci": [
+        0.48,
+        0.6401999999999989
+      ],
+      "invalid_answer_rate": 0.0
+    },
+    "constrained_decoding": {
+      "accuracy": 0.56,
+      "accuracy_95ci": [
+        0.48,
+        0.6401999999999989
+      ]
+    }
+  },
+  "clip_zero_shot_same_split": {
+    "n": 125,
+    "recall@1": 0.608,
+    "recall@3": 0.752,
+    "recall@5": 0.84,
+    "macro_f1": 0.5200798799154063,
+    "recall@1_95ci": [
+      0.528,
+      0.688
+    ]
+  },
+  "clip_probe_same_split": {
+    "n": 125,
+    "recall@1": 0.664,
+    "recall@3": 0.856,
+    "recall@5": 0.928,
+    "macro_f1": 0.5348206219753534,
+    "recall@1_95ci": [
+      0.576,
+      0.744
+    ]
+  },
+  "caveats": [
+    "keyword-derived labels, not human-verified",
+    "one run, one seed",
+    "single-dish thumbnails only; no multi-dish or portion evaluation",
+    "not wired into the app; adapter must not be published (third-party images)"
+  ],
+  "note": "Rebuilt from the printed log of the 4-epoch run because the original file was overwritten. Only epochs, train_seconds, final_train_loss and the after-fine-tune CI differ from the default run."
+}

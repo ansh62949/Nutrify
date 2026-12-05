@@ -21,7 +21,7 @@ class VisionService:
         Args:
             image: Base64‑encoded image string or a URL (the pipeline will handle URL validation).
             prompt: Optional textual prompt for the model.
-            mode: Adapter mode – one of the supported adapters ("mock", "remote", "vllm", "lisa").
+            mode: Adapter mode – one of the supported adapters ("mock", "remote", "vllm").
             remote_url: Optional remote model endpoint. In the API layer this is now read from an environment
                 variable, but the service keeps the parameter for backward compatibility.
             plate_diameter_cm: Optional plate diameter for portion estimation.

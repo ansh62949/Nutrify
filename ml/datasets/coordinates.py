@@ -23,7 +23,7 @@ def canvas_to_original(
     mode: Literal["stretch", "letterbox"] = "stretch",
 ) -> List[List[float]]:
     """Transform polygon points [[x1, y1], [x2, y2], ...] from canvas space to original image space.
-    
+
     Args:
         coordinates: List of [x, y] coordinates in canvas pixel space.
         canvas_size: (canvas_width, canvas_height), default (640, 640).

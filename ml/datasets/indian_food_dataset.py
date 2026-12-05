@@ -330,10 +330,10 @@ class IndianFoodDataCollator:
                 labels = torch.full((len(batch), max_len), self.ignore_index, dtype=torch.long)
 
                 for i, (tokens, lbls) in enumerate(zip(tokenized_list, labels_list)):
-                    l = len(tokens)
-                    padded_ids[i, :l] = tokens
-                    attention_masks[i, :l] = 1
-                    labels[i, :l] = lbls
+                    length = len(tokens)
+                    padded_ids[i, :length] = tokens
+                    attention_masks[i, :length] = 1
+                    labels[i, :length] = lbls
 
                 collated["input_ids"] = padded_ids
                 collated["attention_masks"] = attention_masks

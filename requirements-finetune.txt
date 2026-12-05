@@ -1,0 +1,10 @@
+torch
+transformers
+peft
+bitsandbytes
+accelerate
+matplotlib
+tqdm
+pillow
+numpy
+huggingface-hub>=0.34,<1.0

@@ -60,7 +60,7 @@ MAX_IMAGE_DIMENSION = 4096           # Max width or height in pixels
 SUPPORTED_IMAGE_FORMATS = {"JPEG", "PNG", "WEBP"}
 
 # Supported Vision-Language Adapter modes that implement the .analyze() contract
-SUPPORTED_ANALYZE_MODES = {"mock", "remote", "vllm", "lisa", "local_pytorch"}
+SUPPORTED_ANALYZE_MODES = {"mock", "remote", "vllm"}
 REJECTED_MODES = {
     "clip": "CLIP is an embedding adapter (features/retrieval only), not a vision-language analyzer.",
     "sam": "SAM ViT-H is a pure segmentation adapter, not a vision-language analyzer.",
@@ -440,7 +440,7 @@ def model_status() -> ModelStatusResponse:
             total_gb = round(total_b / (1024**3), 2)
 
     return ModelStatusResponse(
-        available_adapters=["mock", "remote", "vllm", "lisa"],
+        available_adapters=["mock", "remote", "vllm"],
         active_adapter=os.getenv("MODEL_MODE", "mock"),
         is_gpu_available=gpu_available,
         vram_free_gb=free_gb,

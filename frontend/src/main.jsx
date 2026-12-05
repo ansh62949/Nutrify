@@ -288,7 +288,6 @@ function App() {
               <option value="mock">Mock Engine (Local CPU Safe)</option>
               <option value="vllm">vLLM Server (Qwen2.5-VL 7B)</option>
               <option value="remote">Remote Colab / GPU Endpoint</option>
-              <option value="local_pytorch">Local LISA PyTorch (CUDA required)</option>
             </select>
           </div>
           <span className={`status-pill ${modelStatus?.is_gpu_available ? "gpu-on" : "cpu-mode"}`}>

@@ -16,7 +16,6 @@ keywords = [
     "nutrition",
     "segment-anything",
     "sam2",
-    "lisa",
     "fastapi",
     "rag"
 ]
@@ -52,5 +51,4 @@ exclude = [
     "node_modules",
     "dist",
     "build",
-    "ml/lisa/model/llava",
 ]
