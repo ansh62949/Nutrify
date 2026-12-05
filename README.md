@@ -43,7 +43,11 @@ QLoRA lifted Qwen above its own baseline, from 0.296 constrained-decoding accura
 - Test-set fingerprint: `65032c328b11`; `same_test_set_as_clip_probe`: true.
 - Qwen peak GPU memory: 4.280 GB; trainable parameters: 7,372,800; epochs: 2; train time: 939 seconds; max_pixels: 200704; `before_after_comparable`: true.
 
-No separate dataset-level validation set was used; the probe selects weight decay using a validation slice within its training data. The holdout comparisons and all Qwen runs used the same test set, so numbers may be slightly optimistic.
+`results/labels.csv` contains 638 keyword-labelled thumbnails from 40 classes and 635 filename-derived recipe groups. The Qwen split used 513 training and 125 held-out images; the CLIP holdout used 512 training images after skipping one unreadable image. The split uses seed 0 and keeps each derived recipe group within one side. Labels have not been human-verified.
+
+The Qwen run used Qwen2.5-VL-3B-Instruct with 4-bit NF4, double quantization, fp16 compute and SDPA attention. PEFT LoRA used rank 16, alpha 32, dropout 0.05, and the language-model q/k/v/o projections; it trained for 2 epochs with learning rate 0.0002 and gradient accumulation 8. The training code uses a custom PyTorch loop, not Hugging Face Trainer. The recorded run was on a Tesla T4.
+
+No separate dataset-level validation set was used; the probe selects weight decay using a validation slice within its training data. The holdout comparisons and all Qwen runs share test fingerprint `65032c328b11`. Results are from one seed and single-dish thumbnails, so they do not establish multi-seed performance or generalization to real meals.
 
 ## Runs tried
 
@@ -53,7 +57,7 @@ No separate dataset-level validation set was used; the probe selects weight deca
 | Higher pixel cap | 2 | 401408 | 0.392 | 934 | 0.560 (0.480–0.640) |
 | Longer training | 4 | 200704 | 0.211 | 1693 | 0.560 (0.480–0.640) |
 
-`qlora_run3_epochs4.json` was reconstructed from the printed log after the original file was overwritten; its note field records this.
+No raw training-log CSV or original stdout logs are present in this checkout. `qlora_run3_epochs4.json` was reconstructed from printed output after the original result file was overwritten; its note says only the epoch count, training time, final loss and after-fine-tuning confidence interval differ from the default record.
 
 max_pixels=401408 gave identical accuracy and peak memory because the 400x320 thumbnails are already under the default cap. 4 epochs lowered training loss but not test accuracy, which suggests overfitting rather than undertraining.
 
@@ -94,7 +98,7 @@ SAM 2.1 Hiera Large ran on 6 images. Box-prompt mask area fractions ranged from 
 - **Food knowledge lookup:** a 4-level search over identity, recipe, nutrition and dietary notes
 - **Swappable AI backends:** mock, Qwen2.5-VL (vLLM), or remote GPU service, switched with one environment variable
 - **Fine-tuning (scoped to a free T4):** T4-sized scripts for CLIP baselines and Qwen2.5-VL-3B QLoRA, with SAM 2 used only for a mask overlay.
-- **Secure by default:** image validation, SSRF protection, CORS allowlist and rate limiting
+- **Request safeguards:** image validation, HTTPS URL checks, configurable CORS and process-local rate limiting; see [Security notes](#security-notes)
 
 ---
 
@@ -105,7 +109,7 @@ SAM 2.1 Hiera Large ran on 6 images. Box-prompt mask area fractions ranged from 
 ```
 ┌──────────────────────┐        ┌───────────────────────────────────────────┐
 │  React 18 + Vite UI  │  HTTP  │              FastAPI backend              │
-│  upload · results ·  │ ─────► │  validation · SSRF guard · rate limit ·   │
+│  upload · results ·  │ ─────► │  validation · URL checks · rate limit ·  │
 │  corrections         │ ◄───── │  CORS · endpoints                         │
 └──────────────────────┘  JSON  └────────────────────┬──────────────────────┘
                                                      │
@@ -133,7 +137,7 @@ flowchart LR
 
     subgraph API["API layer: FastAPI"]
         EP["Endpoints<br/>analyze, correct, taxonomy,<br/>nutrition, rag, models"]
-        SEC["Security<br/>image validation, SSRF guard,<br/>CORS allowlist, rate limit"]
+        SEC["Request safeguards<br/>image validation, URL checks,<br/>configurable CORS, local rate limit"]
     end
 
     subgraph CORE["Core engine: nutrify package"]
@@ -223,6 +227,8 @@ flowchart TD
     J -->|"edit dish or grams"| B
 ```
 
+Nutrition amounts are calculated as the stored per-100 g value multiplied by portion grams and divided by 100, then summed across items. The table contains 72 records labelled in code as `verified_ifct` or `composite_recipe_ifct`; however, `code_verified` is false for all records, so the lookup API reports their official codes as unverified. Per-item ranges combine record variance, portion-range assumptions and identification confidence; meal ranges propagate item deltas by root-sum-squares. These are assumption-based ranges, not calibrated statistical confidence intervals. Missing records or portions produce no item nutrition.
+
 ### Pluggable model adapters
 
 Every AI model sits behind a common interface, so switching backends is a one-line config change (`MODEL_MODE`) and the rest of the app never changes.
@@ -275,8 +281,8 @@ classDiagram
 | :--- | :--- |
 | Frontend | React 18, Vite |
 | Backend | Python, FastAPI, Pydantic |
-| AI adapters | Qwen2.5-VL via vLLM, remote GPU service, CLIP, SAM 2 |
-| Fine-tuning (runs recorded; Qwen not wired into the app) | PyTorch, Hugging Face Transformers, PEFT (LoRA/QLoRA), bitsandbytes |
+| AI adapters | Qwen2.5-VL-7B via vLLM, remote GPU service, CLIP embeddings, SAM 2 segmentation |
+| Fine-tuning (offline experiment; adapter not wired into the app) | Qwen2.5-VL-3B-Instruct, PyTorch, Transformers, PEFT (LoRA/QLoRA), bitsandbytes |
 | Data | IFCT-based Indian food composition records, custom dish taxonomy |
 | Quality | unittest suites, nutrition-data audit script, ruff, GitHub Actions CI |
 | Packaging | Docker, Docker Compose, Makefile |
@@ -343,6 +349,8 @@ python tools/audit_nutrition_data.py
 
 `make install`, `make test`, `make lint`, `make audit`, `make run-api` and `make run-web` are also available.
 
+The UI defaults to the `mock` adapter, which returns fixed sample-thali fixtures and ignores uploaded image pixels. The offline Qwen2.5-VL-3B fine-tuned adapter is not loaded by the application. The app's vLLM client is a separate serving integration and defaults to Qwen2.5-VL-7B-Instruct; the CLIP and SAM 2 adapters are not exposed as meal-analysis modes.
+
 ---
 
 ## 🔌 API
@@ -354,11 +362,20 @@ python tools/audit_nutrition_data.py
 | `POST` | `/correct` | Recalculate after the user edits dishes or grams |
 | `GET` | `/taxonomy/foods` | Browse dishes (filter by category or search) |
 | `GET` | `/taxonomy/categories` | List dish categories |
-| `GET` | `/nutrition/lookup/{id}` | Per-100 g record with source and verification status |
+| `GET` | `/nutrition/lookup/{canonical_id}` | Per-100 g record with source and verification status |
 | `POST` | `/rag/retrieve` | Food knowledge lookup |
 | `GET` | `/models/status` | Active adapter and GPU info |
 
 Interactive docs are available at `http://localhost:8000/docs` while the API runs.
+
+### Security notes
+
+- `/analyze` accepts only HTTPS image URLs, rejects localhost and resolved loopback/private/link-local/multicast/reserved addresses, disallows redirects, and applies a 5-second HTTP timeout. DNS is checked before a separate HTTP client request, so this is not a guarantee against DNS changes between check and connection. Remote response size is checked against 15 MiB after the response is read.
+- Base64 image input is capped at 15,000,000 characters; Pillow validation permits JPEG, PNG and WEBP and rejects dimensions above 4096 pixels per side.
+- `CORS_ORIGINS` defaults to the two local Vite origins. It is configurable, and setting it to `*` enables wildcard origins; credentials are disabled. The middleware permits GET, POST and OPTIONS, with any request header.
+- `RATE_LIMIT_PER_MINUTE` defaults to 60 requests per 60-second rolling window per client IP, and is applied to `/analyze` only. State is in memory in each process; production should use a shared gateway or limiter.
+- The backend security tests cover image validation, selected URL blocks and rate-limit enforcement. There is no CORS behavior test in the listed backend suite.
+- CI configures Ruff with `ruff check --select E,F,W --ignore E501,E402 ...`; this check passed locally during this audit.
 
 **Example response (abridged, from demo mode)**
 
@@ -409,7 +426,7 @@ visual overlay check, without an accuracy metric.
 See [HOW IT WORKS](docs/HOW_IT_WORKS.md) for the pipeline, glossary, interview
 walkthrough, verified-status rules, and limits.
 
-Grouped splitting removed only 3 duplicate-thumbnail recipes; images from the same website still share a photo style.
+The label file has 638 images in 635 filename-derived recipe groups. Grouped splitting keeps each group together rather than removing those images; images from the same website still share a photo style.
 
 ### Reproduce on a free Colab T4
 
@@ -479,7 +496,7 @@ PYTHONPATH=/content/Nutrify python tools/demo_image_to_nutrition.py --zip /conte
 
 ## 🙏 Acknowledgements
 
-Built on ideas and code from FoodLMM, LISA, Segment Anything / SAM 2 and LLaVA. The earlier vendored scaffold is preserved at git tag `full-foodlmm-scaffold`, not in the working tree. Nutrition data is based on the Indian Food Composition Tables (IFCT 2017), ICMR-National Institute of Nutrition.
+Built on ideas and code from FoodLMM, Segment Anything / SAM 2 and LLaVA. The earlier vendored scaffold is preserved at git tag `full-foodlmm-scaffold`, not in the working tree. Nutrition data is based on the Indian Food Composition Tables (IFCT 2017), ICMR-National Institute of Nutrition.
 
 ## 📄 License
 
