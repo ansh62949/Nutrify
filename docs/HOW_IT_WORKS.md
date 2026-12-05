@@ -57,20 +57,14 @@ and nutrition remain separate.
 
 ## Status
 
-The status tables below are based on files that exist in `results/`; they are never
-typed as projected performance.
+The recorded status below reflects result files in `results/`; it does not describe
+projected performance.
 
-| Experiment | Status |
+| Script | Recorded status |
 |---|---|
-| CLIP linear probe | Verified if `linear_probe_cv.json` exists |
-| Qwen2.5-VL-3B QLoRA | Verified if `qlora_dish_results.json` exists |
-| SAM 2 visual check | Verified if `sam2_visual_check.json` exists |
-
-| Script | Status |
-|---|---|
-| `clip_linear_probe.py` | Implemented, not yet run |
-| `finetune_qwen_qlora_dish.py` | Implemented, not yet run |
-| `sam2_visual_check.py` | Implemented, not yet run |
+| `clip_linear_probe.py` | Holdout and 5-fold CV results are recorded in `linear_probe_cv.json`. |
+| `finetune_qwen_qlora_dish.py` | Three runs are recorded; the fine-tuned Qwen2.5-VL-3B adapter is not wired into the app. |
+| `sam2_visual_check.py` | A six-image visual check is recorded in `sam2_visual_check.json`; no accuracy or IoU is reported. |
 
 ## Interview Q&A
 
