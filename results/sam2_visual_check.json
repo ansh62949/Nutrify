@@ -1,0 +1,48 @@
+{
+  "model": "sam2.1_hiera_large",
+  "config": "configs/sam2.1/sam2.1_hiera_l.yaml",
+  "checkpoint_file": "sam2.1_hiera_large.pt",
+  "prompts": {
+    "point": "fixed centre point",
+    "box": "fixed centre box, 10% to 90% of width and height"
+  },
+  "images": [
+    "sambar",
+    "kanda_poha",
+    "kanda_poha",
+    "sambar",
+    "appam",
+    "kanda_poha"
+  ],
+  "n_images": 6,
+  "mask_area_fractions": [
+    {
+      "point_mask_area_fraction": 0.315,
+      "box_mask_area_fraction": 0.199
+    },
+    {
+      "point_mask_area_fraction": 0.004,
+      "box_mask_area_fraction": 0.281
+    },
+    {
+      "point_mask_area_fraction": 0.192,
+      "box_mask_area_fraction": 0.247
+    },
+    {
+      "point_mask_area_fraction": 0.004,
+      "box_mask_area_fraction": 0.201
+    },
+    {
+      "point_mask_area_fraction": 0.154,
+      "box_mask_area_fraction": 0.222
+    },
+    {
+      "point_mask_area_fraction": 0.498,
+      "box_mask_area_fraction": 0.49
+    }
+  ],
+  "runtime_seconds": 5.4,
+  "seed": 0,
+  "note": "visual smoke test, no ground-truth masks, no IoU reported; judge the PNGs by eye",
+  "smoke": false
+}

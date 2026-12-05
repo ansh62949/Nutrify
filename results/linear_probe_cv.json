@@ -1,0 +1,136 @@
+{
+  "model": "openai/clip-vit-large-patch14",
+  "device": "cuda",
+  "seed": 0,
+  "smoke": false,
+  "n_classes": 40,
+  "n_groups": 635,
+  "n_images": 638,
+  "unreadable_images_skipped": 1,
+  "split_mode": "stratified, recipe-grouped (groups = filename with list number/size/suffix stripped)",
+  "debug_limits": {
+    "max_train": null,
+    "max_test": null
+  },
+  "classes_with_one_group_never_tested": [],
+  "holdout": {
+    "n_train": 512,
+    "n_test": 125,
+    "test_set_sha1": "65032c328b11",
+    "zero_shot_all_taxonomy": {
+      "n": 125,
+      "recall@1": 0.544,
+      "recall@3": 0.68,
+      "recall@5": 0.784,
+      "macro_f1": 0.27083882248355934,
+      "recall@1_95ci": [
+        0.46380000000000005,
+        0.632
+      ]
+    },
+    "zero_shot_labelled_classes": {
+      "n": 125,
+      "recall@1": 0.608,
+      "recall@3": 0.752,
+      "recall@5": 0.84,
+      "macro_f1": 0.5200798799154063,
+      "recall@1_95ci": [
+        0.528,
+        0.688
+      ]
+    },
+    "probe": {
+      "n": 125,
+      "recall@1": 0.664,
+      "recall@3": 0.856,
+      "recall@5": 0.928,
+      "macro_f1": 0.5348206219753534,
+      "recall@1_95ci": [
+        0.576,
+        0.744
+      ]
+    },
+    "probe_weight_decay": 0.0001,
+    "probe_train_accuracy": 0.958984375
+  },
+  "caveats": [
+    "labels are keyword-derived from recipe titles and not human-verified",
+    "single-dish thumbnails only; says nothing about real multi-dish meals or portions",
+    "images from the same website share a photo style, which a classifier can exploit"
+  ],
+  "cv": {
+    "folds": 5,
+    "n_tested": 637,
+    "zero_shot_labelled_classes": {
+      "n": 637,
+      "recall@1": 0.576138147566719,
+      "recall@3": 0.792778649921507,
+      "recall@5": 0.869701726844584,
+      "macro_f1": 0.5461393231887303,
+      "recall@1_95ci": [
+        0.5368916797488226,
+        0.6138147566718996
+      ]
+    },
+    "probe": {
+      "n": 637,
+      "recall@1": 0.6577708006279435,
+      "recall@3": 0.8744113029827315,
+      "recall@5": 0.9277864992150706,
+      "macro_f1": 0.5564202791143833,
+      "recall@1_95ci": [
+        0.6216640502354788,
+        0.6938775510204082
+      ]
+    },
+    "probe_recall@1_per_fold": [
+      0.6713286713286714,
+      0.6923076923076923,
+      0.6428571428571429,
+      0.6311475409836066,
+      0.646551724137931
+    ],
+    "probe_per_class_recall": {
+      "aloo_gobi": 0.7142857142857143,
+      "aloo_paratha": 0.0,
+      "appam": 0.3333333333333333,
+      "bhindi_masala": 0.8,
+      "butter_chicken": 0.0,
+      "chana_dal": 0.0625,
+      "chicken_biryani": 1.0,
+      "chicken_curry": 0.8947368421052632,
+      "chicken_tikka": 0.3333333333333333,
+      "chole": 0.85,
+      "coconut_chutney": 0.375,
+      "curd_rice": 0.0,
+      "dal_tadka": 0.0,
+      "dhokla": 0.75,
+      "egg_curry": 0.9565217391304348,
+      "fish_curry": 0.8,
+      "gulab_jamun": 0.6666666666666666,
+      "kala_chana": 0.09090909090909091,
+      "kanda_poha": 0.5217391304347826,
+      "kheer": 0.9230769230769231,
+      "masala_dosa": 1.0,
+      "masoor_dal": 0.2222222222222222,
+      "matar_paneer": 0.3333333333333333,
+      "moong_dal": 0.5,
+      "naan": 0.7,
+      "pakora": 0.7567567567567568,
+      "paneer_tikka": 0.2857142857142857,
+      "pani_puri": 0.6666666666666666,
+      "pav_bhaji": 0.8,
+      "plain_idli": 0.8048780487804879,
+      "puri": 0.7241379310344828,
+      "rajma": 0.8333333333333334,
+      "rasam": 0.82,
+      "rava_upma": 0.6,
+      "sambar": 0.5945945945945946,
+      "samosa": 0.85,
+      "tamarind_rice": 0.0,
+      "thepla": 1.0,
+      "uttapam": 0.7,
+      "ven_pongal": 0.0
+    }
+  }
+}
