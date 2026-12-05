@@ -1,4 +1,12 @@
-import argparse, collections, csv, io, json, os, random, time, zipfile
+import argparse
+import collections
+import csv
+import io
+import json
+import os
+import random
+import time
+import zipfile
 import numpy as np
 import torch
 from PIL import Image
@@ -15,7 +23,8 @@ def main():
     ap.add_argument("--bs", type=int, default=32)
     ap.add_argument("--seed", type=int, default=0)
     a = ap.parse_args()
-    random.seed(a.seed); np.random.seed(a.seed)
+    random.seed(a.seed)
+    np.random.seed(a.seed)
     dev = "cuda" if torch.cuda.is_available() else "cpu"
 
     foods = TestClient(app).get("/taxonomy/foods").json()
@@ -53,7 +62,8 @@ def main():
             ranked = [ids[j] for j in o]
             ranks.append(ranked.index(r["canonical_id"]) + 1)
             preds.append(ranked[0])
-    ranks = np.array(ranks); n = len(ranks)
+    ranks = np.array(ranks)
+    n = len(ranks)
 
     def rec(k): return float((ranks <= k).mean())
     boot = [float((ranks[np.random.randint(0, n, n)] <= 1).mean()) for _ in range(2000)]

@@ -1,4 +1,10 @@
-import argparse, collections, csv, io, json, os, random, zipfile
+import argparse
+import csv
+import io
+import json
+import os
+import random
+import zipfile
 import numpy as np
 import torch
 from PIL import Image
@@ -20,7 +26,8 @@ def main():
     ap.add_argument("--model", default="openai/clip-vit-large-patch14")
     ap.add_argument("--bs", type=int, default=32)
     a = ap.parse_args()
-    random.seed(a.seed); np.random.seed(a.seed)
+    random.seed(a.seed)
+    np.random.seed(a.seed)
     dev = "cuda" if torch.cuda.is_available() else "cpu"
 
     client = TestClient(app)
@@ -53,7 +60,8 @@ def main():
         batch, imgs = [], []
         for r in rows[i:i + a.bs]:
             try:
-                imgs.append(Image.open(io.BytesIO(zf.read(r["path"]))).convert("RGB")); batch.append(r)
+                imgs.append(Image.open(io.BytesIO(zf.read(r["path"]))).convert("RGB"))
+                batch.append(r)
             except Exception:
                 pass
         with torch.no_grad():
@@ -65,7 +73,9 @@ def main():
 
     # nutrition error caused by recognition, at the SAME typical serving (portion is not estimated)
     cand = [nut(c) for c in ids if nut(c)]
-    err = {k: [] for k in KEYS}; rnd = {k: [] for k in KEYS}; within20 = []
+    err = {k: [] for k in KEYS}
+    rnd = {k: [] for k in KEYS}
+    within20 = []
     for rc in recs:
         tn, pn = nut(rc["row"]["canonical_id"]), nut(rc["top3"][0])
         if not tn or not pn:
@@ -90,7 +100,9 @@ def main():
                       "serving_g": byid[p]["typical_serving_g"], **n})
     os.makedirs(a.out, exist_ok=True)
     with open(f"{a.out}/demo_table.csv", "w", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=list(table[0].keys())); w.writeheader(); w.writerows(table)
+        w = csv.DictWriter(fh, fieldnames=list(table[0].keys()))
+        w.writeheader()
+        w.writerows(table)
     json.dump(summary, open(f"{a.out}/demo_summary.json", "w"), indent=2)
     md = ["# Image to dish to nutrition demo (estimates)\n",
           "Dish from zero-shot CLIP; nutrition = per-100 g record x typical serving. Portion is NOT estimated from the image.\n",
@@ -106,14 +118,22 @@ def main():
     open(f"{a.out}/demo_results.md", "w").write("\n".join(md) + "\n")
 
     try:
-        import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
-        cols = 4; rws = (len(sample) + cols - 1) // cols
+        import matplotlib
+
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+
+        cols = 4
+        rws = (len(sample) + cols - 1) // cols
         fig, axes = plt.subplots(rws, cols, figsize=(4.2 * cols, 4.6 * rws))
-        for ax in np.array(axes).flat: ax.axis("off")
+        for ax in np.array(axes).flat:
+            ax.axis("off")
         for ax, rc, t in zip(np.array(axes).flat, sample, table):
             ax.imshow(rc["img"])
             ax.set_title(f"{t['predicted']}\n{t['calories_kcal']} kcal | {t['protein_g']} g protein\n(label: {t['label']})", fontsize=9)
-        plt.tight_layout(); plt.savefig(a.gallery, dpi=110); plt.close()
+        plt.tight_layout()
+        plt.savefig(a.gallery, dpi=110)
+        plt.close()
         print("gallery (do NOT commit):", a.gallery)
     except Exception as e:
         print("gallery skipped:", e)
