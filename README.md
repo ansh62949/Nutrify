@@ -357,7 +357,8 @@ pip install -r requirements.txt
 pip install -r requirements-finetune.txt
 python -c "import huggingface_hub, transformers; print('huggingface_hub', huggingface_hub.__version__); print('transformers', transformers.__version__)"
 python tools/build_labeled_subset.py --zip /content/archive.zip --out results/labels.csv
-python tools/eval_clip_zero_shot.py --zip /content/archive.zip --labels results/labels.csv
+PYTHONPATH=/content/Nutrify python tools/eval_clip_zero_shot.py --zip /content/archive.zip --labels results/labels.csv
+PYTHONPATH=/content/Nutrify python tools/demo_image_to_nutrition.py --zip /content/archive.zip --labels results/labels_reviewed.csv --out results/demo
 python tools/clip_linear_probe.py --zip /content/archive.zip --labels results/labels.csv --smoke --seed 0
 python tools/clip_linear_probe.py --zip /content/archive.zip --labels results/labels.csv --seed 0
 python tools/finetune_qwen_qlora_dish.py --zip /content/archive.zip --labels results/labels.csv --smoke --seed 0
